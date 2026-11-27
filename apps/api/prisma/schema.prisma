@@ -14,3 +14,12 @@ datasource db {
 }
 
 // 👇 Os seus models vão aqui
+model Unidade {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome             String
+  cidade           String
+  estado           String
+  capacidadeMaxima Int
+  criadoEm         DateTime @default(now())
+  atualizadoEm     DateTime @default(now()) @updatedAt
+}
