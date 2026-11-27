@@ -15,7 +15,10 @@
     "format:check": "prettier --check .",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
-    "infra:logs": "docker compose logs -f"
+    "infra:logs": "docker compose logs -f",
+    "db:migrate": "pnpm --filter @pulsefit/api db:migrate",
+    "db:studio": "pnpm --filter @pulsefit/api db:studio",
+    "db:reset": "pnpm --filter @pulsefit/api db:reset"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
