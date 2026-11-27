@@ -1,3 +1,4 @@
+import { StatusServidor } from './components/StatusServidor.tsx';
 export function App() {
   return (
     <main className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center gap-4 p-4">
@@ -6,7 +7,7 @@ export function App() {
       </h1>
       <p className="text-zinc-400">Sua academia no bolso.</p>
 
-      {/* 👇 Sua tarefa 2: colocar o componente de status do servidor aqui */}
+      <StatusServidor />
     </main>
   );
 }
