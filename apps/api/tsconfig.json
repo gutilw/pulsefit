@@ -8,9 +8,7 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "verbatimModuleSyntax": false,
-    "exactOptionalPropertyTypes": false,
-    "outDir": "dist",
-    "rootDir": "src"
+    "exactOptionalPropertyTypes": false
   },
   "include": ["src", "test"]
 }
