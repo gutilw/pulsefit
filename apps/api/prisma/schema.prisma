@@ -1,0 +1,16 @@
+// Este arquivo descreve as TABELAS do banco de dados.
+// Cada "model" vira uma tabela. Cada linha dentro dele vira uma coluna.
+// Depois de mudar aqui, rode: pnpm db:migrate
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 👇 Os seus models vão aqui

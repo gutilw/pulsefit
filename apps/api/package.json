@@ -8,12 +8,19 @@
     "start": "node dist/main.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@pulsefit/contracts": "workspace:*",
     "@pulsefit/domain": "workspace:*",
     "reflect-metadata": "^0.2.2",
@@ -27,6 +34,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.1",
+    "prisma": "7.10.1",
     "supertest": "^7.3.2",
     "typescript": "^6.0.3",
     "unplugin-swc": "^2.0.0",
