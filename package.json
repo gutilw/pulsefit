@@ -6,7 +6,9 @@
     "node": ">=26"
   },
   "scripts": {
+    "dev": "pnpm --parallel --filter @pulsefit/api --filter @pulsefit/web dev",
     "dev:api": "pnpm --filter @pulsefit/api dev",
+    "dev:web": "pnpm --filter @pulsefit/web dev",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "format": "prettier --write .",
