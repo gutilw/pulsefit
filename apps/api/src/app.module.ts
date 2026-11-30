@@ -7,6 +7,7 @@ import { UnidadesModule } from './unidades/unidades.module';
 import { PlanosModule } from './planos/planos.module';
 import { AlunosModule } from './alunos/alunos.module';
 import { AssinaturasModule } from './assinaturas/assinaturas.module';
+import { MensalidadesModule } from './mensalidades/mensalidades.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado. Hoje ainda está vazio.
@@ -20,6 +21,8 @@ import { AssinaturasModule } from './assinaturas/assinaturas.module';
     PlanosModule,
     AlunosModule,
     AssinaturasModule,
+    AssinaturasModule,
+    MensalidadesModule,
   ],
   controllers: [HealthController],
   providers: [],
