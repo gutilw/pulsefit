@@ -4,12 +4,13 @@ import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { UnidadesModule } from './unidades/unidades.module';
 import { PlanosModule } from './planos/planos.module';
+import { AlunosModule } from './alunos/alunos.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado. Hoje ainda está vazio.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, UnidadesModule, PlanosModule],
+  imports: [PrismaModule, AuthModule, UnidadesModule, PlanosModule, AlunosModule],
   controllers: [HealthController],
   providers: [],
 })
