@@ -1,0 +1,41 @@
+import { cpfValido, somenteDigitos } from '@pulsefit/domain';
+import { z } from 'zod';
+import { usuarioPublicoSchema } from './auth.ts';
+
+/**
+ * Dados para cadastrar um aluno (POST /alunos).
+ * Cria o login (e-mail + senha) e a ficha do aluno ao mesmo tempo.
+ */
+export const criarAlunoSchema = z.object({
+  nome: z.string().trim().min(3, 'Informe o nome completo'),
+  email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido')),
+  senha: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres'),
+  // Aceita "529.982.247-25" ou "52998224725"; guarda só os números
+  cpf: z.string().transform(somenteDigitos).refine(cpfValido, 'CPF inválido'),
+  // "AAAA-MM-DD"; vira uma data
+  nascimento: z.iso
+    .date('Use o formato AAAA-MM-DD')
+    .refine((d) => new Date(d) <= new Date(), 'A data de nascimento não pode ser no futuro')
+    .transform((d) => new Date(d)),
+  // Aceita "(11) 98765-4321"; guarda só os números (DDD + número)
+  telefone: z
+    .string()
+    .transform(somenteDigitos)
+    .refine((t) => t.length === 10 || t.length === 11, 'Telefone com DDD: 10 ou 11 números'),
+});
+
+export type CriarAluno = z.infer<typeof criarAlunoSchema>;
+
+/** Como um aluno VOLTA da API (nunca com a senha). */
+export const alunoSchema = z.object({
+  id: z.uuid(),
+  nome: z.string(),
+  cpf: z.string().length(11),
+  nascimento: z.iso.datetime(),
+  telefone: z.string(),
+  usuario: usuarioPublicoSchema,
+  criadoEm: z.iso.datetime(),
+  atualizadoEm: z.iso.datetime(),
+});
+
+export type Aluno = z.infer<typeof alunoSchema>;
