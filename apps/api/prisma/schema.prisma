@@ -66,9 +66,11 @@ model Aluno {
   cpf          String       @unique
   nascimento   DateTime     @db.Date
   telefone     String
+  bloqueadoAte DateTime?
   criadoEm     DateTime     @default(now())
   atualizadoEm DateTime     @default(now()) @updatedAt
   assinaturas  Assinatura[]
+  reservas     Reserva[]
 }
 
 // Cada login abre uma sessão. Guarda só o HASH da pulseira de renovação (refresh token).
@@ -216,6 +218,30 @@ model Aula {
   canceladaEm   DateTime?
   criadoEm      DateTime   @default(now())
   atualizadoEm  DateTime   @default(now()) @updatedAt
+  reservas      Reserva[]
 
   @@index([inicio])
+}
+
+enum StatusReserva {
+  CONFIRMADA
+  ESPERA
+  CANCELADA
+  PRESENTE
+  FALTA
+}
+
+model Reserva {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  aulaId       String        @db.Uuid
+  aula         Aula          @relation(fields: [aulaId], references: [id], onDelete: Cascade)
+  alunoId      String        @db.Uuid
+  aluno        Aluno         @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  status       StatusReserva
+  canceladaEm  DateTime?
+  criadoEm     DateTime      @default(now()) @db.Timestamptz(6)
+  atualizadoEm DateTime      @default(now()) @updatedAt
+
+  @@index([aulaId, status, criadoEm])
+  @@index([alunoId, status])
 }
