@@ -37,6 +37,7 @@ model Usuario {
   senhaHash    String
   perfil       Perfil
   aluno        Aluno?
+  sessoes      Sessao[]
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @default(now()) @updatedAt
 }
@@ -63,4 +64,18 @@ model Aluno {
   telefone     String
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @default(now()) @updatedAt
+}
+
+// Cada login abre uma sessão. Guarda só o HASH da pulseira de renovação (refresh token).
+model Sessao {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String    @db.Uuid
+  usuario      Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  expiraEm     DateTime
+  revogadaEm   DateTime?
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @default(now()) @updatedAt
+
+  @@index([usuarioId])
 }

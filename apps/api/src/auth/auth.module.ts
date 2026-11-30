@@ -5,6 +5,7 @@ import { AuthGuard } from './auth.guard';
 import { TokenService } from './token.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { SessoesService } from './sessoes.service';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { AuthService } from './auth.service';
   providers: [
     TokenService,
     AuthService,
+    SessoesService,
     // O segurança da porta vale para a API inteira
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

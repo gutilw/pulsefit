@@ -53,7 +53,7 @@ Abra http://localhost:5173.
 ## Roteiro
 
 - [x] M0 — Fundação do projeto
-- [ ] M1 — Modelagem e autenticação
+- [x] M1 — Modelagem e autenticação
 - [ ] M2 — Financeiro
 - [ ] M3 — Aulas e reservas
 - [ ] M4 — Front-end base
