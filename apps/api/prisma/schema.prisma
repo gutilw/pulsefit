@@ -171,6 +171,7 @@ model Modalidade {
   instrutores  Instrutor[]
   criadoEm     DateTime        @default(now())
   atualizadoEm DateTime        @default(now()) @updatedAt
+  aulas        Aula[]
 }
 
 model Sala {
@@ -181,6 +182,7 @@ model Sala {
   capacidade   Int
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @default(now()) @updatedAt
+  aulas        Aula[]
 
   @@unique([unidadeId, nome])
 }
@@ -195,4 +197,25 @@ model Instrutor {
   modalidades  Modalidade[]
   criadoEm     DateTime     @default(now())
   atualizadoEm DateTime     @default(now()) @updatedAt
+  aulas        Aula[]
+}
+
+model Aula {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modalidadeId  String     @db.Uuid
+  modalidade    Modalidade @relation(fields: [modalidadeId], references: [id])
+  instrutorId   String     @db.Uuid
+  instrutor     Instrutor  @relation(fields: [instrutorId], references: [id])
+  salaId        String     @db.Uuid
+  sala          Sala       @relation(fields: [salaId], references: [id])
+  serieId       String?    @db.Uuid
+  inicio        DateTime   @db.Timestamptz(3)
+  fim           DateTime   @db.Timestamptz(3)
+  vagas         Int
+  vagasOcupadas Int        @default(0)
+  canceladaEm   DateTime?
+  criadoEm      DateTime   @default(now())
+  atualizadoEm  DateTime   @default(now()) @updatedAt
+
+  @@index([inicio])
 }
