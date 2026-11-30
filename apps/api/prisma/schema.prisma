@@ -23,6 +23,7 @@ model Unidade {
   criadoEm         DateTime     @default(now())
   atualizadoEm     DateTime     @default(now()) @updatedAt
   assinaturas      Assinatura[]
+  salas            Sala[]
 }
 
 enum Perfil {
@@ -153,4 +154,31 @@ model ConfigValor {
   criadoEm      DateTime @default(now())
 
   @@unique([chave, vigenteDesde])
+}
+
+enum NivelModalidade {
+  INICIANTE
+  INTERMEDIARIO
+  AVANCADO
+}
+
+model Modalidade {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome         String          @unique
+  descricao    String?
+  nivel        NivelModalidade
+  criadoEm     DateTime        @default(now())
+  atualizadoEm DateTime        @default(now()) @updatedAt
+}
+
+model Sala {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unidadeId    String   @db.Uuid
+  unidade      Unidade  @relation(fields: [unidadeId], references: [id])
+  nome         String
+  capacidade   Int
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
+
+  @@unique([unidadeId, nome])
 }
