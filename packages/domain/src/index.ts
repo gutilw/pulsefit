@@ -4,3 +4,4 @@ export * from './dinheiro.ts';
 export * from './datas.ts';
 export * from './mensalidade.ts';
 export * from './cronograma.ts';
+export * from './suspensao.ts';
