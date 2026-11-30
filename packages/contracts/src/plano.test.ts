@@ -15,6 +15,7 @@ describe('criarPlanoSchema', () => {
     ['valor zero', { valorMensalCentavos: 0 }],
     ['duração zero', { duracaoMeses: 0 }],
     ['duração de 3 anos', { duracaoMeses: 36 }],
+    ['duração de 3 meses (só 1, 6 ou 12)', { duracaoMeses: 3 }],
     ['limite de aulas zero', { limiteAulasSemana: 0 }],
   ])('recusa %s', (_, mudanca) => {
     expect(criarPlanoSchema.safeParse({ ...valido, ...mudanca }).success).toBe(false);

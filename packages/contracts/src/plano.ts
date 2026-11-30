@@ -7,11 +7,10 @@ export const criarPlanoSchema = z.object({
     .number()
     .int('Use centavos inteiros: R$ 99,90 = 9990')
     .positive('O valor precisa ser maior que zero'),
-  duracaoMeses: z
-    .number()
-    .int('A duração precisa ser um número inteiro de meses')
-    .min(1, 'A duração mínima é 1 mês')
-    .max(24, 'A duração máxima é 24 meses'),
+  // O desafio só permite planos de 1, 6 ou 12 meses (6 e 12 têm desconto)
+  duracaoMeses: z.union([z.literal(1), z.literal(6), z.literal(12)], {
+    error: 'A duração precisa ser 1, 6 ou 12 meses',
+  }),
   /** Vazio (null) = aulas ilimitadas */
   limiteAulasSemana: z
     .number()

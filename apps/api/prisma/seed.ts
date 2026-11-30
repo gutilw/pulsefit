@@ -24,9 +24,9 @@ const planos = [
     acessoTodasUnidades: false,
   },
   {
-    nome: 'Plus Trimestral',
+    nome: 'Plus Semestral',
     valorMensalCentavos: 12990,
-    duracaoMeses: 3,
+    duracaoMeses: 6,
     limiteAulasSemana: 5,
     acessoTodasUnidades: true,
   },

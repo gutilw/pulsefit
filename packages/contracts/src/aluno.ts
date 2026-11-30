@@ -1,6 +1,8 @@
-import { cpfValido, somenteDigitos } from '@pulsefit/domain';
+import { cpfValido, hojeEmBrasilia, idadeEm, somenteDigitos } from '@pulsefit/domain';
 import { z } from 'zod';
 import { usuarioPublicoSchema } from './auth.ts';
+
+export const IDADE_MINIMA_ALUNO = 16;
 
 /**
  * Dados para cadastrar um aluno (POST /alunos).
@@ -15,7 +17,12 @@ export const criarAlunoSchema = z.object({
   // "AAAA-MM-DD"; vira uma data
   nascimento: z.iso
     .date('Use o formato AAAA-MM-DD')
-    .refine((d) => new Date(d) <= new Date(), 'A data de nascimento não pode ser no futuro')
+    .refine((d) => d <= hojeEmBrasilia(), 'A data de nascimento não pode ser no futuro')
+    .refine(
+      // (se o formato já estiver errado, quem reclama é a checagem de cima)
+      (d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || idadeEm(d, hojeEmBrasilia()) >= IDADE_MINIMA_ALUNO,
+      `O aluno precisa ter pelo menos ${IDADE_MINIMA_ALUNO} anos`,
+    )
     .transform((d) => new Date(d)),
   // Aceita "(11) 98765-4321"; guarda só os números (DDD + número)
   telefone: z

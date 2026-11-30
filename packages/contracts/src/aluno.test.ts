@@ -1,3 +1,4 @@
+import { hojeEmBrasilia, somarDias } from '@pulsefit/domain';
 import { describe, expect, it } from 'vitest';
 import { criarAlunoSchema } from './aluno.ts';
 
@@ -23,6 +24,7 @@ describe('criarAlunoSchema', () => {
     ['CPF inválido', { cpf: '529.982.247-24' }],
     ['senha curta', { senha: '1234567' }],
     ['nascimento no futuro', { nascimento: '2999-01-01' }],
+    ['menor de 16 anos', { nascimento: somarDias(hojeEmBrasilia(), -365 * 10) }],
     ['data em formato brasileiro', { nascimento: '12/04/1995' }],
     ['telefone sem DDD', { telefone: '98765-4321' }],
   ])('recusa %s', (_, mudanca) => {
