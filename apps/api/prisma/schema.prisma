@@ -34,14 +34,15 @@ enum Perfil {
 }
 
 model Usuario {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email        String   @unique
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String     @unique
   senhaHash    String
   perfil       Perfil
   aluno        Aluno?
   sessoes      Sessao[]
-  criadoEm     DateTime @default(now())
-  atualizadoEm DateTime @default(now()) @updatedAt
+  criadoEm     DateTime   @default(now())
+  atualizadoEm DateTime   @default(now()) @updatedAt
+  instrutor    Instrutor?
 }
 
 model Plano {
@@ -167,6 +168,7 @@ model Modalidade {
   nome         String          @unique
   descricao    String?
   nivel        NivelModalidade
+  instrutores  Instrutor[]
   criadoEm     DateTime        @default(now())
   atualizadoEm DateTime        @default(now()) @updatedAt
 }
@@ -181,4 +183,16 @@ model Sala {
   atualizadoEm DateTime @default(now()) @updatedAt
 
   @@unique([unidadeId, nome])
+}
+
+model Instrutor {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String       @unique @db.Uuid
+  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nome         String
+  cpf          String       @unique
+  cref         String       @unique
+  modalidades  Modalidade[]
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @default(now()) @updatedAt
 }
