@@ -18,6 +18,7 @@
     "db:format": "prisma format"
   },
   "dependencies": {
+    "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/jwt": "^12.0.5",
@@ -26,7 +27,9 @@
     "@prisma/client": "^7.10.1",
     "@pulsefit/contracts": "workspace:*",
     "@pulsefit/domain": "workspace:*",
+    "bullmq": "^6.7.10",
     "cookie-parser": "^1.4.7",
+    "ioredis": "^6.1.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"

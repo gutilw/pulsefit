@@ -1,10 +1,13 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigValoresService } from './config-valores.service';
+import { FinanceiroController } from './financeiro.controller';
+import { SuspensaoService } from './suspensao.service';
 
-// @Global: o ConfigValoresService fica disponível em qualquer departamento da API
+// @Global: os serviços do financeiro ficam disponíveis em qualquer departamento da API
 @Global()
 @Module({
-  providers: [ConfigValoresService],
-  exports: [ConfigValoresService],
+  controllers: [FinanceiroController],
+  providers: [ConfigValoresService, SuspensaoService],
+  exports: [ConfigValoresService, SuspensaoService],
 })
 export class FinanceiroModule {}
