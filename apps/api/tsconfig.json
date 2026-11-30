@@ -10,5 +10,5 @@
     "verbatimModuleSyntax": false,
     "exactOptionalPropertyTypes": false
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "prisma", "prisma.config.ts"]
 }

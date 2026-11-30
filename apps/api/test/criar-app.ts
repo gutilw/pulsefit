@@ -15,5 +15,5 @@ export async function criarApp(): Promise<{ app: INestApplication; prisma: Prism
 
 /** Apaga todos os dados das tabelas (a estrutura continua). Use antes de cada teste. */
 export async function limparBanco(prisma: PrismaService) {
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "Unidade" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "Unidade", "Usuario", "Plano" CASCADE');
 }
