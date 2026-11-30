@@ -69,6 +69,19 @@ async function main() {
         await db.unidade.create({ data: un });
     }
 
+    // Taxa de matrícula do desafio: R$ 99,90 (reajustes futuros = novas linhas com outra data)
+    await db.configValor.upsert({
+      where: {
+        chave_vigenteDesde: { chave: 'TAXA_MATRICULA', vigenteDesde: new Date('2026-01-01') },
+      },
+      update: {},
+      create: {
+        chave: 'TAXA_MATRICULA',
+        valorCentavos: 9990,
+        vigenteDesde: new Date('2026-01-01'),
+      },
+    });
+
     console.log('🌱 Seed pronto!');
     console.log(`   ${await db.usuario.count()} usuários (senha de todos: ${SENHA_PADRAO})`);
     console.log(`   ${await db.plano.count()} planos`);

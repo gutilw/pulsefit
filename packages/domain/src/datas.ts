@@ -32,6 +32,22 @@ export function somarDias(data: string, dias: number): string {
   return new Date(paraDiaUTC(data) + dias * UM_DIA_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * Soma meses a uma data. Se o dia não existir no mês de chegada, usa o ÚLTIMO dia daquele mês.
+ *   somarMeses('2026-12-10', 1)  → '2027-01-10'
+ *   somarMeses('2026-01-31', 1)  → '2026-02-28'  (fevereiro não tem dia 31)
+ *   somarMeses('2028-01-31', 1)  → '2028-02-29'  (ano bissexto)
+ */
+export function somarMeses(data: string, meses: number): string {
+  const [a, m, d] = partes(data);
+  const totalMeses = a * 12 + (m - 1) + meses;
+  const ano = Math.floor(totalMeses / 12);
+  const mes = (totalMeses % 12) + 1;
+  const ultimoDiaDoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  const dia = Math.min(d, ultimoDiaDoMes);
+  return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+
 /** Idade completa em anos numa data: idadeEm('2010-06-15', '2026-06-14') → 15 */
 export function idadeEm(nascimento: string, data: string): number {
   const [an, mn, dn] = partes(nascimento);

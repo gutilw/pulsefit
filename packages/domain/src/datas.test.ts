@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diasEntre, hojeEmBrasilia, idadeEm, somarDias } from './datas.ts';
+import { diasEntre, hojeEmBrasilia, idadeEm, somarDias, somarMeses } from './datas.ts';
 
 describe('diasEntre', () => {
   it.each([
@@ -20,6 +20,20 @@ describe('diasEntre', () => {
 describe('somarDias', () => {
   it('atravessa o mês e o ano', () => {
     expect(somarDias('2026-12-30', 3)).toBe('2027-01-02');
+  });
+});
+
+describe('somarMeses', () => {
+  it.each([
+    ['2026-12-10', 1, '2027-01-10'],
+    ['2026-12-10', 12, '2027-12-10'],
+    ['2026-01-31', 1, '2026-02-28'], // fevereiro não tem 31
+    ['2028-01-31', 1, '2028-02-29'], // bissexto
+    ['2026-01-31', 2, '2026-03-31'], // março tem 31 de novo
+    ['2026-03-15', -3, '2025-12-15'], // meses negativos voltam no tempo
+    ['2026-12-10', 0, '2026-12-10'],
+  ])('%s + %i meses = %s', (data, meses, esperado) => {
+    expect(somarMeses(data, meses)).toBe(esperado);
   });
 });
 
