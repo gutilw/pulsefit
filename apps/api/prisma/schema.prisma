@@ -36,6 +36,7 @@ model Usuario {
   email        String   @unique
   senhaHash    String
   perfil       Perfil
+  aluno        Aluno?
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @default(now()) @updatedAt
 }
@@ -50,4 +51,16 @@ model Plano {
   ativo               Boolean  @default(true)
   criadoEm            DateTime @default(now())
   atualizadoEm        DateTime @default(now()) @updatedAt
+}
+
+model Aluno {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String   @unique @db.Uuid
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nome         String
+  cpf          String   @unique
+  nascimento   DateTime @db.Date
+  telefone     String
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
 }
