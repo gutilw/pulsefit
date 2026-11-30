@@ -48,7 +48,7 @@ model Plano {
   valorMensalCentavos Int
   duracaoMeses        Int
   limiteAulasSemana   Int?
-  acessoTodasUnidades Boolean      @default(false)
+  acessoTodasUnidades Boolean  @default(false)
   ativo               Boolean  @default(true)
   criadoEm            DateTime @default(now())
   atualizadoEm        DateTime @default(now()) @updatedAt

@@ -19,6 +19,7 @@
     "db:migrate": "pnpm --filter @pulsefit/api db:migrate",
     "db:studio": "pnpm --filter @pulsefit/api db:studio",
     "db:seed": "pnpm --filter @pulsefit/api db:seed",
+    "db:format": "pnpm --filter @pulsefit/api db:format",
     "db:reset": "pnpm --filter @pulsefit/api db:reset"
   },
   "devDependencies": {
