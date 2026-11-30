@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TokenService } from './token.service';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
 
 @Module({
   imports: [
@@ -12,13 +14,8 @@ import { TokenService } from './token.service';
       },
     }),
   ],
-  controllers: [
-    // 👇 Tarefa 7: registre aqui o seu AuthController
-  ],
-  providers: [
-    TokenService,
-    // 👇 Tarefa 7: registre aqui o seu AuthService
-  ],
+  controllers: [AuthController],
+  providers: [TokenService, AuthService],
   exports: [TokenService],
 })
 export class AuthModule {}
