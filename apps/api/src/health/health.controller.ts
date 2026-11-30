@@ -1,7 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
 import type { HealthResponse } from '@pulsefit/contracts';
+import { Publico } from '../auth/permissoes.decorators';
 
-@Controller('health') // ← 1. qual é o nome do balcão (o endereço)?
+@Publico()
+@Controller('health')
 export class HealthController {
   @Get()
   verificar(): HealthResponse {

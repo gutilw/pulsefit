@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import type { Perfil } from '@pulsefit/contracts';
+import { TokenService } from '../src/auth/token.service';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { inject } from 'vitest';
@@ -17,4 +20,17 @@ export async function criarApp(): Promise<{ app: INestApplication; prisma: Prism
 /** Apaga todos os dados das tabelas (a estrutura continua). Use antes de cada teste. */
 export async function limparBanco(prisma: PrismaService) {
   await prisma.$executeRawUnsafe('TRUNCATE TABLE "Unidade", "Usuario", "Plano" CASCADE');
+}
+
+/**
+ * Cria um usuário com o perfil pedido e devolve uma pulseira (token) dele.
+ * Uso: const tokenAdmin = await tokenDe(app, 'ADMIN');
+ *      request(...).post('/x').set('Authorization', `Bearer ${tokenAdmin}`)
+ */
+export async function tokenDe(app: INestApplication, perfil: Perfil): Promise<string> {
+  const prisma = app.get(PrismaService);
+  const usuario = await prisma.usuario.create({
+    data: { email: `${perfil.toLowerCase()}-${randomUUID()}@teste.dev`, senhaHash: 'x', perfil },
+  });
+  return app.get(TokenService).gerarAccessToken(usuario);
 }
