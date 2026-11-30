@@ -3,3 +3,4 @@ export * from './unidade.ts';
 export * from './auth.ts';
 export * from './plano.ts';
 export * from './aluno.ts';
+export * from './assinatura.ts';

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
+import { FinanceiroModule } from './financeiro/financeiro.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { UnidadesModule } from './unidades/unidades.module';
@@ -10,7 +11,7 @@ import { AlunosModule } from './alunos/alunos.module';
  * é registrado. Hoje ainda está vazio.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, UnidadesModule, PlanosModule, AlunosModule],
+  imports: [PrismaModule, AuthModule, FinanceiroModule, UnidadesModule, PlanosModule, AlunosModule],
   controllers: [HealthController],
   providers: [],
 })
