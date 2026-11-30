@@ -15,13 +15,14 @@ datasource db {
 
 // 👇 Os seus models vão aqui
 model Unidade {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nome             String
   cidade           String
   estado           String
   capacidadeMaxima Int
-  criadoEm         DateTime @default(now())
-  atualizadoEm     DateTime @default(now()) @updatedAt
+  criadoEm         DateTime     @default(now())
+  atualizadoEm     DateTime     @default(now()) @updatedAt
+  assinaturas      Assinatura[]
 }
 
 enum Perfil {
@@ -43,27 +44,29 @@ model Usuario {
 }
 
 model Plano {
-  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nome                String
   valorMensalCentavos Int
   duracaoMeses        Int
   limiteAulasSemana   Int?
-  acessoTodasUnidades Boolean  @default(false)
-  ativo               Boolean  @default(true)
-  criadoEm            DateTime @default(now())
-  atualizadoEm        DateTime @default(now()) @updatedAt
+  acessoTodasUnidades Boolean      @default(false)
+  ativo               Boolean      @default(true)
+  criadoEm            DateTime     @default(now())
+  atualizadoEm        DateTime     @default(now()) @updatedAt
+  assinaturas         Assinatura[]
 }
 
 model Aluno {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuarioId    String   @unique @db.Uuid
-  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String       @unique @db.Uuid
+  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   nome         String
-  cpf          String   @unique
-  nascimento   DateTime @db.Date
+  cpf          String       @unique
+  nascimento   DateTime     @db.Date
   telefone     String
-  criadoEm     DateTime @default(now())
-  atualizadoEm DateTime @default(now()) @updatedAt
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @default(now()) @updatedAt
+  assinaturas  Assinatura[]
 }
 
 // Cada login abre uma sessão. Guarda só o HASH da pulseira de renovação (refresh token).
@@ -78,4 +81,76 @@ model Sessao {
   atualizadoEm DateTime  @default(now()) @updatedAt
 
   @@index([usuarioId])
+}
+
+enum StatusAssinatura {
+  PENDENTE
+  ATIVA
+  SUSPENSA
+  CANCELADA
+}
+
+enum FormaPagamento {
+  PIX
+  BOLETO
+  CARTAO
+}
+
+model Assinatura {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alunoId        String           @db.Uuid
+  aluno          Aluno            @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  planoId        String           @db.Uuid
+  plano          Plano            @relation(fields: [planoId], references: [id])
+  unidadeId      String           @db.Uuid
+  unidade        Unidade          @relation(fields: [unidadeId], references: [id])
+  inicio         DateTime         @db.Date
+  fim            DateTime         @db.Date
+  formaPagamento FormaPagamento
+  status         StatusAssinatura @default(PENDENTE)
+  criadoEm       DateTime         @default(now())
+  atualizadoEm   DateTime         @default(now()) @updatedAt
+  mensalidades   Mensalidade[]
+
+  @@index([alunoId])
+}
+
+enum StatusMensalidade {
+  ABERTA
+  PAGA
+  CANCELADA
+}
+
+model Mensalidade {
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assinaturaId          String            @db.Uuid
+  assinatura            Assinatura        @relation(fields: [assinaturaId], references: [id], onDelete: Cascade)
+  vencimento            DateTime          @db.Date
+  valorOriginalCentavos Int
+  taxaMatricula         Boolean           @default(false)
+  status                StatusMensalidade @default(ABERTA)
+
+  // Preenchidos só quando for paga (por isso o "?": podem ficar vazios)
+  pagoEm            DateTime?
+  descontoCentavos  Int?
+  multaCentavos     Int?
+  jurosCentavos     Int?
+  valorPagoCentavos Int?
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
+
+  @@index([assinaturaId])
+  @@index([status, vencimento])
+}
+
+// Valores que mudam com o tempo (ex.: taxa de matrícula), com histórico de reajustes
+model ConfigValor {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chave         String
+  valorCentavos Int
+  vigenteDesde  DateTime @db.Date
+  criadoEm      DateTime @default(now())
+
+  @@unique([chave, vigenteDesde])
 }
