@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPorDia, formatarDia, formatarHora, formatarVagas } from './formatar';
+import {
+  agruparPorDia,
+  formatarDataDoBanco,
+  formatarDia,
+  formatarHora,
+  formatarVagas,
+} from './formatar';
 
 // 01/12/2026 às 10h em Brasília
 const agora = new Date('2026-12-01T10:00:00-03:00');
@@ -32,6 +38,12 @@ describe('agruparPorDia', () => {
       { dia: '2026-12-01', itens: [aulas[0], aulas[1]] },
       { dia: '2026-12-02', itens: [aulas[2]] },
     ]);
+  });
+});
+
+describe('formatarDataDoBanco', () => {
+  it('mostra o dia certo, sem "voltar" um dia por causa do fuso', () => {
+    expect(formatarDataDoBanco('2026-12-10T00:00:00.000Z')).toBe('10/12/2026');
   });
 });
 

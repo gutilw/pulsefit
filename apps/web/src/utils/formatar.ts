@@ -53,6 +53,19 @@ export function agruparPorDia<T extends { inicio: string }>(
   return grupos;
 }
 
+/**
+ * Datas SEM hora que vêm do banco (vencimento, início do plano...):
+ * "2026-12-10T00:00:00.000Z" → "10/12/2026".
+ * ⚠️ Não converte fuso! Convertendo para Brasília (3h atrás), viraria 09/12.
+ */
+export function formatarDataDoBanco(iso: string): string {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+/** Só o dia (AAAA-MM-DD) de uma data sem hora do banco: "2026-12-10T00:00:00.000Z" → "2026-12-10" */
+export const diaDoBanco = (iso: string) => iso.slice(0, 10);
+
 /** 1 → "1 vaga", 3 → "3 vagas", 0 → "Lotada" */
 export function formatarVagas(vagasRestantes: number): string {
   if (vagasRestantes <= 0) return 'Lotada';
