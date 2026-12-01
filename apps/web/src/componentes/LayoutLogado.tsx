@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 const ABAS_DO_ALUNO = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
   { para: '/reservas', rotulo: 'Reservas', icone: '🎟️' },
+  { para: '/meu-qr', rotulo: 'Meu QR', icone: '🔳' },
   { para: '/plano', rotulo: 'Plano', icone: '💳' },
 ] as const;
 
