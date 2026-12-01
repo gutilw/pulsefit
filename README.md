@@ -102,12 +102,43 @@ Senha de todos: `pulsefit123`
 - Pagar a mesma mensalidade duas vezes ao mesmo tempo é bloqueado: a gravação só acontece se
   ela ainda estiver aberta, dentro de uma transação.
 
+### Aulas
+
+- Horários com fuso (`timestamptz`); dias e semanas são contados no calendário de Brasília
+  (`-03:00`, o Brasil não tem mais horário de verão). A semana vai de segunda a domingo.
+- **Conflito de horário** é barrado pelo próprio banco, com `EXCLUDE USING gist` sobre
+  `tstzrange(inicio, fim)`: a mesma **sala** e o mesmo **instrutor** não podem ter aulas que se
+  sobrepõem. Uma aula pode começar exatamente quando a outra termina. Aulas canceladas não contam.
+  Isso vale mesmo com dois administradores criando aulas ao mesmo tempo.
+- `CHECK` no banco: a aula termina depois de começar e `vagasOcupadas` fica entre 0 e `vagas`.
+- O instrutor precisa dar a modalidade da aula, e as vagas não podem passar da capacidade da sala.
+- **Aulas recorrentes** (`POST /aulas/serie`): dias da semana + hora + período. Todas as aulas
+  ganham o mesmo `serieId` e são gravadas num único comando: se uma bater horário, nenhuma é
+  criada. Limite de 200 aulas por série.
+
+### Reservas e lista de espera
+
+- O aluno reserva com até **7 dias** de antecedência, com assinatura `ATIVA`, sem bloqueio e
+  dentro do limite semanal do plano (contam reservas confirmadas, na fila e presenças).
+- Sem vaga, entra na **fila** (`ESPERA`). A ordem é a hora exata da reserva (`criadoEm` com
+  microssegundos), sem guardar número de posição, que teria que ser renumerado.
+- **Última vaga**: reservar e cancelar travam a linha da aula (`SELECT ... FOR UPDATE`) dentro de
+  uma transação, como uma catraca: um de cada vez. Teste automatizado: 20 alunos ao mesmo tempo
+  pela última vaga → 1 `CONFIRMADA` e 19 `ESPERA` com posições 1 a 19. Sem a trava, o teste falha.
+- Uma reserva ativa por aluno em cada aula (regra `EXCLUDE` no banco).
+- **Cancelar**: com 2h ou mais de antecedência é `CANCELADA`; com menos, conta como `FALTA`. Sair
+  da fila é sempre sem penalidade. Quando quem tinha vaga sai, o primeiro da fila é promovido na
+  mesma transação; sem fila, a vaga fica livre.
+- **3 faltas em 30 dias** bloqueiam novas reservas por **7 dias** (`Aluno.bloqueadoAte`).
+- Pendências ligadas a outros marcos: marcar falta de quem não fez check-in (M5) e avisar por
+  push quem foi promovido da fila (M6).
+
 ## Roteiro
 
 - [x] M0 — Fundação do projeto
 - [x] M1 — Modelagem e autenticação
 - [x] M2 — Financeiro
-- [ ] M3 — Aulas e reservas
+- [x] M3 — Aulas e reservas
 - [ ] M4 — Front-end base
 - [ ] M5 — Check-in
 - [ ] M6 — PWA (app instalável e offline)
