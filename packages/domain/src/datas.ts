@@ -56,6 +56,16 @@ export function diaDaSemana(data: string): number {
   return new Date(paraDiaUTC(data)).getUTCDay();
 }
 
+/**
+ * A segunda-feira da semana de uma data (a semana vai de segunda a domingo).
+ *   inicioDaSemana('2026-12-03') → '2026-11-30' (quinta → segunda anterior)
+ *   inicioDaSemana('2026-12-06') → '2026-11-30' (domingo ainda é da mesma semana)
+ */
+export function inicioDaSemana(data: string): string {
+  const diasDesdeSegunda = (diaDaSemana(data) + 6) % 7;
+  return somarDias(data, -diasDesdeSegunda);
+}
+
 /** Idade completa em anos numa data: idadeEm('2010-06-15', '2026-06-14') → 15 */
 export function idadeEm(nascimento: string, data: string): number {
   const [an, mn, dn] = partes(nascimento);

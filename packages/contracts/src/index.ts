@@ -5,3 +5,4 @@ export * from './plano.ts';
 export * from './aluno.ts';
 export * from './assinatura.ts';
 export * from './aulas.ts';
+export * from './reservas.ts';
