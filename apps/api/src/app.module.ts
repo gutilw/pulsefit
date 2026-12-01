@@ -17,6 +17,7 @@ import { ReservasModule } from './reservas/reservas.module';
 import { LotacaoModule } from './lotacao/lotacao.module';
 import { PresencaModule } from './presenca/presenca.module';
 import { QrModule } from './qr/qr.module';
+import { CheckinsModule } from './checkins/checkins.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado.
@@ -39,6 +40,7 @@ import { QrModule } from './qr/qr.module';
     LotacaoModule,
     PresencaModule,
     QrModule,
+    CheckinsModule,
     JobsModule.register(),
   ],
   controllers: [HealthController],
