@@ -24,6 +24,7 @@ model Unidade {
   atualizadoEm     DateTime     @default(now()) @updatedAt
   assinaturas      Assinatura[]
   salas            Sala[]
+  checkins         Checkin[]
 }
 
 enum Perfil {
@@ -67,10 +68,12 @@ model Aluno {
   nascimento   DateTime     @db.Date
   telefone     String
   bloqueadoAte DateTime?
+  segredoQr    String?
   criadoEm     DateTime     @default(now())
   atualizadoEm DateTime     @default(now()) @updatedAt
   assinaturas  Assinatura[]
   reservas     Reserva[]
+  checkins     Checkin[]
 }
 
 // Cada login abre uma sessão. Guarda só o HASH da pulseira de renovação (refresh token).
@@ -244,4 +247,19 @@ model Reserva {
 
   @@index([aulaId, status, criadoEm])
   @@index([alunoId, status])
+}
+
+// Cada entrada de um aluno numa unidade. "saida" vazia = o aluno ainda está lá dentro.
+model Checkin {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alunoId         String    @db.Uuid
+  aluno           Aluno     @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  unidadeId       String    @db.Uuid
+  unidade         Unidade   @relation(fields: [unidadeId], references: [id])
+  entrada         DateTime  @default(now()) @db.Timestamptz(3)
+  saida           DateTime? @db.Timestamptz(3)
+  saidaAutomatica Boolean   @default(false)
+
+  @@index([unidadeId, saida])
+  @@index([alunoId, entrada])
 }
