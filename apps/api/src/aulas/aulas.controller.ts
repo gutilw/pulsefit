@@ -1,0 +1,27 @@
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  criarAulaSchema,
+  filtroGradeSchema,
+  type CriarAula,
+  type FiltroGrade,
+} from '@pulsefit/contracts';
+import { Perfis } from '../auth/permissoes.decorators';
+import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { AulasService } from './aulas.service';
+
+@Controller('aulas')
+export class AulasController {
+  constructor(private readonly aulasService: AulasService) {}
+
+  // A grade: qualquer pessoa logada vê
+  @Get()
+  grade(@Query(new ZodValidationPipe(filtroGradeSchema)) filtro: FiltroGrade) {
+    return this.aulasService.grade(filtro);
+  }
+
+  @Perfis('ADMIN')
+  @Post()
+  criar(@Body(new ZodValidationPipe(criarAulaSchema)) dados: CriarAula) {
+    return this.aulasService.criar(dados);
+  }
+}

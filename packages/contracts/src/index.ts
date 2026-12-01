@@ -4,3 +4,4 @@ export * from './auth.ts';
 export * from './plano.ts';
 export * from './aluno.ts';
 export * from './assinatura.ts';
+export * from './aulas.ts';

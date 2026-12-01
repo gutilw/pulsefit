@@ -9,6 +9,10 @@ import { PlanosModule } from './planos/planos.module';
 import { AlunosModule } from './alunos/alunos.module';
 import { AssinaturasModule } from './assinaturas/assinaturas.module';
 import { MensalidadesModule } from './mensalidades/mensalidades.module';
+import { ModalidadesModule } from './modalidades/modalidades.module';
+import { SalasModule } from './salas/salas.module';
+import { InstrutoresModule } from './instrutores/instrutores.module';
+import { AulasModule } from './aulas/aulas.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado. Hoje ainda está vazio.
@@ -24,6 +28,10 @@ import { MensalidadesModule } from './mensalidades/mensalidades.module';
     AssinaturasModule,
     AssinaturasModule,
     MensalidadesModule,
+    ModalidadesModule,
+    SalasModule,
+    InstrutoresModule,
+    AulasModule,
     JobsModule.register(),
   ],
   controllers: [HealthController],

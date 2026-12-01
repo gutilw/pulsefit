@@ -1,0 +1,92 @@
+import { cpfValido, somenteDigitos } from '@pulsefit/domain';
+import { z } from 'zod';
+
+// ───────────────────────── Modalidade ─────────────────────────
+
+export const nivelModalidadeSchema = z.enum(['INICIANTE', 'INTERMEDIARIO', 'AVANCADO'], {
+  error: 'Nível: INICIANTE, INTERMEDIARIO ou AVANCADO',
+});
+
+export const criarModalidadeSchema = z.object({
+  nome: z.string().trim().min(2, 'Informe o nome da modalidade'),
+  descricao: z.string().trim().min(1).nullable().default(null),
+  nivel: nivelModalidadeSchema,
+});
+export type CriarModalidade = z.infer<typeof criarModalidadeSchema>;
+
+// ───────────────────────── Sala ─────────────────────────
+
+export const criarSalaSchema = z.object({
+  unidadeId: z.uuid('Unidade inválida'),
+  nome: z.string().trim().min(1, 'Informe o nome da sala'),
+  capacidade: z.number().int().positive('A capacidade precisa ser maior que zero'),
+});
+export type CriarSala = z.infer<typeof criarSalaSchema>;
+
+// ───────────────────────── Instrutor ─────────────────────────
+
+export const criarInstrutorSchema = z.object({
+  nome: z.string().trim().min(3, 'Informe o nome completo'),
+  email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido')),
+  senha: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres'),
+  cpf: z.string().transform(somenteDigitos).refine(cpfValido, 'CPF inválido'),
+  // Ex.: "012345-G/SP"
+  cref: z.string().trim().toUpperCase().min(4, 'Informe o CREF'),
+  modalidadeIds: z
+    .array(z.uuid('Modalidade inválida'))
+    .min(1, 'O instrutor precisa dar pelo menos uma modalidade'),
+});
+export type CriarInstrutor = z.infer<typeof criarInstrutorSchema>;
+
+// ───────────────────────── Aula ─────────────────────────
+
+/** Data e hora COM fuso, ex.: "2026-12-30T19:00:00-03:00" */
+const dataHoraComFuso = z.iso.datetime({
+  offset: true,
+  error: 'Use data e hora com fuso, ex.: 2026-12-30T19:00:00-03:00',
+});
+
+export const criarAulaSchema = z.object({
+  modalidadeId: z.uuid('Modalidade inválida'),
+  instrutorId: z.uuid('Instrutor inválido'),
+  salaId: z.uuid('Sala inválida'),
+  inicio: dataHoraComFuso,
+  duracaoMin: z
+    .number()
+    .int()
+    .min(15, 'A aula precisa ter pelo menos 15 minutos')
+    .max(240, 'A aula pode ter no máximo 4 horas'),
+  vagas: z.number().int().positive('A aula precisa ter pelo menos 1 vaga'),
+});
+export type CriarAula = z.infer<typeof criarAulaSchema>;
+
+export const aulaSchema = z.object({
+  id: z.uuid(),
+  modalidadeId: z.uuid(),
+  instrutorId: z.uuid(),
+  salaId: z.uuid(),
+  serieId: z.uuid().nullable(),
+  inicio: z.iso.datetime(),
+  fim: z.iso.datetime(),
+  vagas: z.number().int(),
+  vagasOcupadas: z.number().int(),
+  canceladaEm: z.iso.datetime().nullable(),
+});
+export type Aula = z.infer<typeof aulaSchema>;
+
+/** Filtros da grade de aulas (GET /aulas?unidadeId=...&de=AAAA-MM-DD&ate=AAAA-MM-DD) */
+export const filtroGradeSchema = z.object({
+  unidadeId: z.uuid('Unidade inválida').optional(),
+  de: z.iso.date('Use AAAA-MM-DD').optional(),
+  ate: z.iso.date('Use AAAA-MM-DD').optional(),
+});
+export type FiltroGrade = z.infer<typeof filtroGradeSchema>;
+
+/** Uma linha da grade: a aula com nomes e vagas restantes */
+export const aulaNaGradeSchema = aulaSchema.extend({
+  vagasRestantes: z.number().int(),
+  modalidade: z.object({ id: z.uuid(), nome: z.string(), nivel: nivelModalidadeSchema }),
+  instrutor: z.object({ id: z.uuid(), nome: z.string() }),
+  sala: z.object({ id: z.uuid(), nome: z.string(), unidadeId: z.uuid() }),
+});
+export type AulaNaGrade = z.infer<typeof aulaNaGradeSchema>;

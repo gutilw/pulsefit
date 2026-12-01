@@ -1,12 +1,47 @@
-import { ConflictException, type ArgumentsHost, type ExceptionFilter, Catch } from '@nestjs/common';
+import {
+  BadRequestException,
+  Catch,
+  ConflictException,
+  type ArgumentsHost,
+  type ExceptionFilter,
+  type HttpException,
+} from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '../generated/prisma/client';
 
 /**
- * "Tradutor de erros do banco".
- * Quando o banco recusa um valor repetido numa coluna @unique (ex.: CPF ou e-mail já cadastrado),
- * o Prisma lança o erro P2002. Aqui ele vira uma resposta 409 com mensagem clara,
+ * Mensagens para as regras que escrevemos À MÃO nas migrations (EXCLUDE e CHECK).
+ * A chave é o nome da regra no banco.
+ */
+const REGRAS_DO_BANCO: Record<string, () => HttpException> = {
+  Aula_sala_sem_conflito: () => new ConflictException('A sala já tem uma aula nesse horário'),
+  Aula_instrutor_sem_conflito: () =>
+    new ConflictException('O instrutor já tem uma aula nesse horário'),
+  Aula_fim_depois_do_inicio: () =>
+    new BadRequestException('A aula precisa terminar depois de começar'),
+  Aula_vagas_validas: () => new ConflictException('A aula não tem vagas suficientes'),
+  Reserva_uma_ativa_por_aluno_na_aula: () =>
+    new ConflictException('Você já tem uma reserva ativa nesta aula'),
+};
+
+/** Com o adapter do Postgres, o erro original vem em meta.driverAdapterError.cause */
+function erroOriginalDoPostgres(erro: Prisma.PrismaClientKnownRequestError) {
+  const causa = (erro.meta?.driverAdapterError as { cause?: Record<string, unknown> } | undefined)
+    ?.cause;
+  const mensagem = String(causa?.originalMessage ?? '');
+  return {
+    codigo: String(causa?.originalCode ?? ''),
+    regra: /constraint "([^"]+)"/.exec(mensagem)?.[1],
+  };
+}
+
+/**
+ * "Tradutor de erros do banco": transforma recusas do banco em respostas claras,
  * em vez de um "500 Internal Server Error".
+ *
+ * - P2002: valor repetido numa coluna @unique (ex.: CPF ou e-mail já cadastrado) → 409
+ * - Postgres 23P01 (EXCLUDE) e 23514 (CHECK): as regras escritas à mão nas migrations,
+ *   como "a sala já tem aula nesse horário" → 409 / 400 com mensagem específica
  */
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaErrosFilter extends BaseExceptionFilter implements ExceptionFilter {
@@ -17,6 +52,12 @@ export class PrismaErrosFilter extends BaseExceptionFilter implements ExceptionF
         host,
       );
     }
+
+    const { codigo, regra } = erroOriginalDoPostgres(erro);
+    if ((codigo === '23P01' || codigo === '23514') && regra && REGRAS_DO_BANCO[regra]) {
+      return super.catch(REGRAS_DO_BANCO[regra](), host);
+    }
+
     return super.catch(erro, host);
   }
 }
