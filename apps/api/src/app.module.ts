@@ -13,6 +13,7 @@ import { ModalidadesModule } from './modalidades/modalidades.module';
 import { SalasModule } from './salas/salas.module';
 import { InstrutoresModule } from './instrutores/instrutores.module';
 import { AulasModule } from './aulas/aulas.module';
+import { ReservasModule } from './reservas/reservas.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado. Hoje ainda está vazio.
@@ -32,6 +33,7 @@ import { AulasModule } from './aulas/aulas.module';
     SalasModule,
     InstrutoresModule,
     AulasModule,
+    ReservasModule,
     JobsModule.register(),
   ],
   controllers: [HealthController],
