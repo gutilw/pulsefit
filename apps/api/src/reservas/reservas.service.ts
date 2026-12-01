@@ -1,11 +1,20 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { inicioDaSemana, motivoParaNaoReservar, somarDias } from '@pulsefit/domain';
+import {
+  bloqueioPorFaltas,
+  DIAS_DA_JANELA_DE_FALTAS,
+  inicioDaSemana,
+  motivoParaNaoReservar,
+  somarDias,
+  statusAoCancelar,
+} from '@pulsefit/domain';
 import { travarAula } from '../aulas/travar-aula';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** O dia ("AAAA-MM-DD") de um horário, no calendário de Brasília */
 const diaEmBrasilia = (data: Date) =>
   data.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
+const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class ReservasService {
@@ -22,7 +31,7 @@ export class ReservasService {
       const aula = await travarAula(tx, aulaId);
       if (!aula) throw new NotFoundException('Aula não encontrada');
 
-      // 3. Junta as informações para a SUA regra (tarefa 24)
+      // 3. Junta as informações para a regra da reserva
       const assinatura = await tx.assinatura.findFirst({
         where: { alunoId: aluno.id, status: 'ATIVA' },
         include: { plano: true },
@@ -43,7 +52,7 @@ export class ReservasService {
         },
       });
 
-      // 4. A SUA regra decide se pode
+      // 4. A regra decide se pode
       const motivo = motivoParaNaoReservar({
         agora: new Date(),
         inicioDaAula: aula.inicio,
@@ -62,7 +71,6 @@ export class ReservasService {
       });
 
       if (temVaga) {
-        // Ocupou uma vaga: soma 1 nas vagas ocupadas
         await tx.aula.update({
           where: { id: aula.id },
           data: { vagasOcupadas: { increment: 1 } },
@@ -70,11 +78,80 @@ export class ReservasService {
         return { ...reserva, posicaoNaFila: null };
       }
 
-      // Na fila: a posição é quantos estão esperando desde antes (incluindo ele)
       const posicaoNaFila = await tx.reserva.count({
         where: { aulaId: aula.id, status: 'ESPERA', criadoEm: { lte: reserva.criadoEm } },
       });
       return { ...reserva, posicaoNaFila };
+    });
+  }
+
+  async cancelar(usuarioId: string, reservaId: string) {
+    // 1. A reserva precisa ser DESTE aluno (se for de outro: "não encontrada")
+    const encontrada = await this.prisma.reserva.findFirst({
+      where: { id: reservaId, aluno: { usuarioId } },
+    });
+    if (!encontrada) throw new NotFoundException('Reserva não encontrada');
+
+    return this.prisma.$transaction(async (tx) => {
+      // 2. 🔒 Catraca da aula: ninguém mexe nas vagas dela enquanto cancelamos
+      const aula = (await travarAula(tx, encontrada.aulaId))!;
+      const agora = new Date();
+      if (aula.inicio <= agora) throw new ConflictException('A aula já começou');
+
+      // 3. Relê a reserva JÁ com a catraca travada (alguém pode ter mexido antes)
+      const reserva = await tx.reserva.findUniqueOrThrow({ where: { id: reservaId } });
+      if (reserva.status !== 'CONFIRMADA' && reserva.status !== 'ESPERA') {
+        throw new ConflictException('Esta reserva não está ativa');
+      }
+
+      // 4. Sair da fila é sempre sem penalidade; quem tinha vaga segue a regra das 2h
+      const novoStatus =
+        reserva.status === 'ESPERA' ? 'CANCELADA' : statusAoCancelar(aula.inicio, agora);
+      const cancelada = await tx.reserva.update({
+        where: { id: reserva.id },
+        data: { status: novoStatus, canceladaEm: agora },
+      });
+
+      // 5. Quem tinha vaga saiu: o 1º da fila ganha a vaga. Sem fila, a vaga fica livre.
+      let promovida: { id: string; alunoId: string } | null = null;
+      if (reserva.status === 'CONFIRMADA') {
+        const primeiroDaFila = await tx.reserva.findFirst({
+          where: { aulaId: aula.id, status: 'ESPERA' },
+          orderBy: { criadoEm: 'asc' },
+        });
+        if (primeiroDaFila) {
+          await tx.reserva.update({
+            where: { id: primeiroDaFila.id },
+            data: { status: 'CONFIRMADA' },
+          });
+          promovida = { id: primeiroDaFila.id, alunoId: primeiroDaFila.alunoId };
+        } else {
+          await tx.aula.update({
+            where: { id: aula.id },
+            data: { vagasOcupadas: { decrement: 1 } },
+          });
+        }
+      }
+
+      // 6. Virou falta? Conta as faltas dos últimos 30 dias e, se chegou a 3, bloqueia
+      let bloqueadoAte: Date | null = null;
+      if (novoStatus === 'FALTA') {
+        const faltas = await tx.reserva.count({
+          where: {
+            alunoId: reserva.alunoId,
+            status: 'FALTA',
+            aula: {
+              inicio: { gte: new Date(agora.getTime() - DIAS_DA_JANELA_DE_FALTAS * UM_DIA_MS) },
+            },
+          },
+        });
+        bloqueadoAte = bloqueioPorFaltas(faltas, agora);
+        if (bloqueadoAte) {
+          await tx.aluno.update({ where: { id: reserva.alunoId }, data: { bloqueadoAte } });
+        }
+      }
+
+      return { reserva: cancelada, promovida, bloqueadoAte };
     });
   }
 }
