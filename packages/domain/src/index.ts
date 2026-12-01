@@ -8,3 +8,5 @@ export * from './suspensao.ts';
 export * from './serie.ts';
 export * from './reserva.ts';
 export * from './faltas.ts';
+export * from './qr.ts';
+export * from './checkin.ts';
