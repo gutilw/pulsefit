@@ -1,13 +1,27 @@
-import { StatusServidor } from './components/StatusServidor.tsx';
-export function App() {
-  return (
-    <main className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center gap-4 p-4">
-      <h1 className="text-4xl font-bold">
-        Pulse<span className="text-green-500">Fit</span>
-      </h1>
-      <p className="text-zinc-400">Sua academia no bolso.</p>
+import { createRouter, RouterProvider, type RouterHistory } from '@tanstack/react-router';
+import { useAuth } from './auth/AuthProvider';
+// routeTree.gen.ts é GERADO automaticamente a partir dos arquivos da pasta routes/
+import { routeTree } from './routeTree.gen';
 
-      <StatusServidor />
-    </main>
-  );
+/** Cria o "mapa de navegação" do app. Nos testes, a gente passa um histórico de mentira. */
+export function criarRouter(history?: RouterHistory) {
+  return createRouter({
+    routeTree,
+    context: { auth: undefined! }, // preenchido no <App>, com quem está logado
+    defaultPreload: 'intent',
+    ...(history ? { history } : {}),
+  });
+}
+
+const routerDoApp = criarRouter();
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof criarRouter>;
+  }
+}
+
+export function App({ router = routerDoApp }: { router?: ReturnType<typeof criarRouter> }) {
+  const auth = useAuth();
+  return <RouterProvider router={router} context={{ auth }} />;
 }
