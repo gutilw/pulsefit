@@ -22,6 +22,8 @@ const REGRAS_DO_BANCO: Record<string, () => HttpException> = {
   Aula_vagas_validas: () => new ConflictException('A aula não tem vagas suficientes'),
   Reserva_uma_ativa_por_aluno_na_aula: () =>
     new ConflictException('Você já tem uma reserva ativa nesta aula'),
+  Checkin_um_aberto_por_aluno: () =>
+    new ConflictException('O aluno já fez check-in e ainda não saiu'),
 };
 
 /** Com o adapter do Postgres, o erro original vem em meta.driverAdapterError.cause */

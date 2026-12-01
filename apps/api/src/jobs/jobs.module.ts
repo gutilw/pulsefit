@@ -1,8 +1,9 @@
 import { BullModule } from '@nestjs/bullmq';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { AgendadorService } from './agendador.service';
-import { FILA_FINANCEIRO } from './filas';
+import { FILA_FINANCEIRO, FILA_PRESENCA } from './filas';
 import { FinanceiroProcessor } from './financeiro.processor';
+import { PresencaProcessor } from './presenca.processor';
 
 /**
  * Robôs (trabalhos agendados) com BullMQ + Redis.
@@ -20,9 +21,9 @@ export class JobsModule {
         BullModule.forRoot({
           connection: { host: redis.hostname, port: Number(redis.port || 6379) },
         }),
-        BullModule.registerQueue({ name: FILA_FINANCEIRO }),
+        BullModule.registerQueue({ name: FILA_FINANCEIRO }, { name: FILA_PRESENCA }),
       ],
-      providers: [FinanceiroProcessor, AgendadorService],
+      providers: [FinanceiroProcessor, PresencaProcessor, AgendadorService],
     };
   }
 }

@@ -14,9 +14,12 @@ import { SalasModule } from './salas/salas.module';
 import { InstrutoresModule } from './instrutores/instrutores.module';
 import { AulasModule } from './aulas/aulas.module';
 import { ReservasModule } from './reservas/reservas.module';
+import { LotacaoModule } from './lotacao/lotacao.module';
+import { PresencaModule } from './presenca/presenca.module';
+import { QrModule } from './qr/qr.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
- * é registrado. Hoje ainda está vazio.
+ * é registrado.
  */
 @Module({
   imports: [
@@ -27,13 +30,15 @@ import { ReservasModule } from './reservas/reservas.module';
     PlanosModule,
     AlunosModule,
     AssinaturasModule,
-    AssinaturasModule,
     MensalidadesModule,
     ModalidadesModule,
     SalasModule,
     InstrutoresModule,
     AulasModule,
     ReservasModule,
+    LotacaoModule,
+    PresencaModule,
+    QrModule,
     JobsModule.register(),
   ],
   controllers: [HealthController],

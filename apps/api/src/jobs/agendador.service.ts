@@ -1,7 +1,15 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import type { Queue } from 'bullmq';
-import { FILA_FINANCEIRO, JOB_SUSPENDER_INADIMPLENTES } from './filas';
+import {
+  FILA_FINANCEIRO,
+  FILA_PRESENCA,
+  JOB_MARCAR_FALTAS,
+  JOB_SAIDA_AUTOMATICA,
+  JOB_SUSPENDER_INADIMPLENTES,
+} from './filas';
+
+const TENTATIVAS = { attempts: 3, backoff: { type: 'exponential', delay: 60_000 } } as const;
 
 /**
  * O "DESPERTADOR": ao ligar a API, registra (ou atualiza) os horários dos robôs no Redis.
@@ -12,17 +20,27 @@ import { FILA_FINANCEIRO, JOB_SUSPENDER_INADIMPLENTES } from './filas';
 export class AgendadorService implements OnApplicationBootstrap {
   private readonly logger = new Logger(AgendadorService.name);
 
-  constructor(@InjectQueue(FILA_FINANCEIRO) private readonly filaFinanceiro: Queue) {}
+  constructor(
+    @InjectQueue(FILA_FINANCEIRO) private readonly filaFinanceiro: Queue,
+    @InjectQueue(FILA_PRESENCA) private readonly filaPresenca: Queue,
+  ) {}
 
   async onApplicationBootstrap() {
     await this.filaFinanceiro.upsertJobScheduler(
       'suspensao-diaria',
       { pattern: '0 3 * * *', tz: 'America/Sao_Paulo' }, // todo dia às 3h (horário de Brasília)
-      {
-        name: JOB_SUSPENDER_INADIMPLENTES,
-        opts: { attempts: 3, backoff: { type: 'exponential', delay: 60_000 } },
-      },
+      { name: JOB_SUSPENDER_INADIMPLENTES, opts: TENTATIVAS },
     );
-    this.logger.log('Robô de suspensão agendado: todo dia às 3h (America/Sao_Paulo)');
+    await this.filaPresenca.upsertJobScheduler(
+      'saida-automatica',
+      { every: 10 * 60_000 }, // a cada 10 minutos
+      { name: JOB_SAIDA_AUTOMATICA, opts: TENTATIVAS },
+    );
+    await this.filaPresenca.upsertJobScheduler(
+      'marcar-faltas',
+      { every: 15 * 60_000 }, // a cada 15 minutos
+      { name: JOB_MARCAR_FALTAS, opts: TENTATIVAS },
+    );
+    this.logger.log('Robôs agendados: suspensão (3h), saída automática (10 min), faltas (15 min)');
   }
 }

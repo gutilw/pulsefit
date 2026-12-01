@@ -6,3 +6,4 @@ export * from './aluno.ts';
 export * from './assinatura.ts';
 export * from './aulas.ts';
 export * from './reservas.ts';
+export * from './checkin.ts';
