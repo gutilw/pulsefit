@@ -89,7 +89,15 @@ describe('QR, lotação ao vivo e robôs de presença', () => {
     it('GET /unidades/:id/lotacao conta só quem está dentro (sem saída)', async () => {
       const [a, b] = [await criarAluno(), await criarAluno()];
       await prisma.checkin.create({ data: { alunoId: a.id, unidadeId } });
-      await prisma.checkin.create({ data: { alunoId: b.id, unidadeId, saida: new Date() } });
+      // entrada e saída com horários explícitos: não depende do relógio do banco x do servidor
+      await prisma.checkin.create({
+        data: {
+          alunoId: b.id,
+          unidadeId,
+          entrada: new Date(Date.now() - 2 * UMA_HORA),
+          saida: new Date(Date.now() - UMA_HORA),
+        },
+      });
 
       const res = await request(app.getHttpServer())
         .get(`/unidades/${unidadeId}/lotacao`)
