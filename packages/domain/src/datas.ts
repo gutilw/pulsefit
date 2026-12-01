@@ -48,6 +48,14 @@ export function somarMeses(data: string, meses: number): string {
   return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
+/**
+ * Dia da semana de uma data: 0 = domingo, 1 = segunda, ..., 6 = sábado
+ *   diaDaSemana('2026-12-01') → 2 (terça-feira)
+ */
+export function diaDaSemana(data: string): number {
+  return new Date(paraDiaUTC(data)).getUTCDay();
+}
+
 /** Idade completa em anos numa data: idadeEm('2010-06-15', '2026-06-14') → 15 */
 export function idadeEm(nascimento: string, data: string): number {
   const [an, mn, dn] = partes(nascimento);
