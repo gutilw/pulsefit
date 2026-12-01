@@ -10,9 +10,10 @@ Projeto de estudo full stack em TypeScript.
 | --------------------------- | ------------------------------------------------------------- |
 | Monorepo                    | pnpm workspaces, TypeScript                                   |
 | API (`apps/api`)            | NestJS, Prisma, PostgreSQL, Redis                             |
-| App (`apps/web`)            | React, Vite, Tailwind CSS, TanStack Query                     |
+| App (`apps/web`)            | React, Vite, Tailwind CSS, TanStack Query, TanStack Router    |
 | Compartilhado (`packages/`) | `contracts` (schemas Zod), `domain` (regras de negócio puras) |
-| Testes                      | Vitest, Testing Library, Supertest                            |
+| Filas e jobs                | BullMQ + Redis                                                |
+| Testes                      | Vitest, Testing Library, Supertest, Testcontainers            |
 | Infra local                 | Docker Compose                                                |
 
 ## Estrutura
@@ -133,13 +134,38 @@ Senha de todos: `pulsefit123`
 - Pendências ligadas a outros marcos: marcar falta de quem não fez check-in (M5) e avisar por
   push quem foi promovido da fila (M6).
 
+## O app (front-end)
+
+Um só app para os quatro perfis. Depois do login, as abas mudam conforme o perfil:
+
+| Perfil              | Telas                                                                          |
+| ------------------- | ------------------------------------------------------------------------------ |
+| Aluno               | Aulas (grade + reservar), Reservas (ver e cancelar), Plano (contratar e pagar) |
+| Admin               | Aulas, Gerenciar (criar aula ou série recorrente)                              |
+| Recepção, Instrutor | Aulas (telas próprias chegam no M5 e no M7)                                    |
+
+- **Sessão**: a pulseira de acesso (JWT de 15 min) fica só na memória do app, nunca no
+  `localStorage`. A de renovação fica num cookie `httpOnly`, que o JavaScript não lê. Quando a de
+  acesso vence, o app renova sozinho (uma renovação por vez) e repete o pedido. Recarregar a
+  página não desloga.
+- **Autorização**: esconder abas e proteger rotas no app é só conforto. Quem barra de verdade é a
+  API, com `@Perfis(...)` em cada rota.
+- **Regras compartilhadas**: o app usa o mesmo pacote `domain` da API. O "valor de hoje" da
+  mensalidade e o aviso "cancelar agora conta como falta" são calculados no celular com as mesmas
+  funções que o servidor usa.
+- Datas e horas sempre no calendário de Brasília. Datas sem hora vindas do banco (vencimento,
+  início do plano) são mostradas sem converter fuso, senão "voltariam" um dia.
+- Toda tela tem estado de carregando, erro (com "Tentar de novo") e vazio. Formulários com
+  `label`, mensagens com `role="alert"`/`role="status"`, foco visível e navegação por teclado.
+- Testes das telas com Testing Library, abrindo o app inteiro (rotas e login) com a API simulada.
+
 ## Roteiro
 
 - [x] M0 — Fundação do projeto
 - [x] M1 — Modelagem e autenticação
 - [x] M2 — Financeiro
 - [x] M3 — Aulas e reservas
-- [ ] M4 — Front-end base
+- [x] M4 — Front-end base
 - [ ] M5 — Check-in
 - [ ] M6 — PWA (app instalável e offline)
 - [ ] M7 — Relatórios e polimento
