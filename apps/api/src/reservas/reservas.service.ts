@@ -85,6 +85,49 @@ export class ReservasService {
     });
   }
 
+  /**
+   * As reservas ATIVAS (confirmadas ou na fila) do aluno logado, de aulas que ainda
+   * não terminaram, da mais próxima para a mais distante. Quem está na fila ganha a posição.
+   */
+  async minhas(usuarioId: string) {
+    const reservas = await this.prisma.reserva.findMany({
+      where: {
+        aluno: { usuarioId },
+        status: { in: ['CONFIRMADA', 'ESPERA'] },
+        aula: { fim: { gt: new Date() } },
+      },
+      orderBy: { aula: { inicio: 'asc' } },
+      include: {
+        aula: {
+          select: {
+            id: true,
+            inicio: true,
+            fim: true,
+            modalidade: { select: { nome: true } },
+            instrutor: { select: { nome: true } },
+            sala: { select: { nome: true } },
+          },
+        },
+      },
+    });
+
+    return Promise.all(
+      reservas.map(async (reserva) => ({
+        ...reserva,
+        posicaoNaFila:
+          reserva.status === 'ESPERA'
+            ? await this.prisma.reserva.count({
+                where: {
+                  aulaId: reserva.aulaId,
+                  status: 'ESPERA',
+                  criadoEm: { lte: reserva.criadoEm },
+                },
+              })
+            : null,
+      })),
+    );
+  }
+
   async cancelar(usuarioId: string, reservaId: string) {
     // 1. A reserva precisa ser DESTE aluno (se for de outro: "não encontrada")
     const encontrada = await this.prisma.reserva.findFirst({
