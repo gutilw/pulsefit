@@ -49,6 +49,40 @@ export async function renderizarApp(caminho: string) {
   return { router };
 }
 
+/** Uma sessão de recepção já logada */
+export const sessaoDeRecepcao = {
+  'POST /api/auth/refresh': Response.json({
+    accessToken: 'pulseira',
+    usuario: {
+      id: '33333333-3333-4333-8333-333333333333',
+      email: 'recepcao@pulsefit.dev',
+      perfil: 'RECEPCAO',
+    },
+  }),
+};
+
+/**
+ * Finge uma conexão SSE (lotação ao vivo). Devolve a resposta e uma função `enviar` para
+ * mandar mensagens novas DEPOIS, como se alguém tivesse entrado ou saído.
+ * Ex.: const { resposta, enviar } = fluxoSse({ lotacao: 5, ... }); ... enviar({ lotacao: 6, ... })
+ */
+export function fluxoSse(...iniciais: unknown[]) {
+  const codificador = new TextEncoder();
+  let controlador!: ReadableStreamDefaultController<Uint8Array>;
+  const corpo = new ReadableStream<Uint8Array>({
+    start(c) {
+      controlador = c;
+      for (const dados of iniciais)
+        c.enqueue(codificador.encode(`data: ${JSON.stringify(dados)}\n\n`));
+    },
+  });
+  return {
+    resposta: new Response(corpo, { headers: { 'Content-Type': 'text/event-stream' } }),
+    enviar: (dados: unknown) =>
+      controlador.enqueue(codificador.encode(`data: ${JSON.stringify(dados)}\n\n`)),
+  };
+}
+
 /** Uma sessão de admin já logado */
 export const sessaoDeAdmin = {
   'POST /api/auth/refresh': Response.json({

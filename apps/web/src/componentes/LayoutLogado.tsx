@@ -10,7 +10,13 @@ const ABAS_DO_ALUNO = [
 
 const ABAS_DO_ADMIN = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
+  { para: '/recepcao', rotulo: 'Recepção', icone: '🚪' },
   { para: '/gerenciar', rotulo: 'Gerenciar', icone: '🛠️' },
+] as const;
+
+const ABAS_DA_RECEPCAO = [
+  { para: '/recepcao', rotulo: 'Recepção', icone: '🚪' },
+  { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
 ] as const;
 
 const ABAS_DA_EQUIPE = [{ para: '/aulas', rotulo: 'Aulas', icone: '📅' }] as const;
@@ -27,7 +33,9 @@ export function LayoutLogado() {
       ? ABAS_DO_ALUNO
       : usuario?.perfil === 'ADMIN'
         ? ABAS_DO_ADMIN
-        : ABAS_DA_EQUIPE;
+        : usuario?.perfil === 'RECEPCAO'
+          ? ABAS_DA_RECEPCAO
+          : ABAS_DA_EQUIPE;
 
   async function aoSair() {
     await sair();
