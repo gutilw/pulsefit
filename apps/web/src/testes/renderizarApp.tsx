@@ -49,6 +49,18 @@ export async function renderizarApp(caminho: string) {
   return { router };
 }
 
+/** Uma sessão de admin já logado */
+export const sessaoDeAdmin = {
+  'POST /api/auth/refresh': Response.json({
+    accessToken: 'pulseira',
+    usuario: {
+      id: '22222222-2222-4222-8222-222222222222',
+      email: 'admin@pulsefit.dev',
+      perfil: 'ADMIN',
+    },
+  }),
+};
+
 /** Uma sessão de aluno já logado (o refresh devolve este usuário) */
 export const sessaoDeAluno = {
   'POST /api/auth/refresh': Response.json({
