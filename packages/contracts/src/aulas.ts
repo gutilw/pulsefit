@@ -60,6 +60,28 @@ export const criarAulaSchema = z.object({
 });
 export type CriarAula = z.infer<typeof criarAulaSchema>;
 
+/** Uma série: "toda terça e quinta às 19h, de tal dia até tal dia" (POST /aulas/serie) */
+export const LIMITE_AULAS_POR_SERIE = 200;
+
+export const criarSerieSchema = z
+  .object({
+    modalidadeId: z.uuid('Modalidade inválida'),
+    instrutorId: z.uuid('Instrutor inválido'),
+    salaId: z.uuid('Sala inválida'),
+    // 0 = domingo ... 6 = sábado
+    diasDaSemana: z
+      .array(z.number().int().min(0).max(6), { error: 'Dias da semana: números de 0 a 6' })
+      .min(1, 'Escolha pelo menos um dia da semana')
+      .refine((dias) => new Set(dias).size === dias.length, 'Dia da semana repetido'),
+    hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM, ex.: 19:00'),
+    de: z.iso.date('Use AAAA-MM-DD'),
+    ate: z.iso.date('Use AAAA-MM-DD'),
+    duracaoMin: z.number().int().min(15).max(240),
+    vagas: z.number().int().positive(),
+  })
+  .refine((s) => s.ate >= s.de, { message: 'A data final vem antes da inicial', path: ['ate'] });
+export type CriarSerie = z.infer<typeof criarSerieSchema>;
+
 export const aulaSchema = z.object({
   id: z.uuid(),
   modalidadeId: z.uuid(),

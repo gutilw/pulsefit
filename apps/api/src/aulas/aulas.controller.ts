@@ -1,8 +1,10 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import {
   criarAulaSchema,
+  criarSerieSchema,
   filtroGradeSchema,
   type CriarAula,
+  type CriarSerie,
   type FiltroGrade,
 } from '@pulsefit/contracts';
 import { Perfis } from '../auth/permissoes.decorators';
@@ -23,5 +25,12 @@ export class AulasController {
   @Post()
   criar(@Body(new ZodValidationPipe(criarAulaSchema)) dados: CriarAula) {
     return this.aulasService.criar(dados);
+  }
+
+  // "Toda terça e quinta às 19h, de tal dia até tal dia"
+  @Perfis('ADMIN')
+  @Post('serie')
+  criarSerie(@Body(new ZodValidationPipe(criarSerieSchema)) dados: CriarSerie) {
+    return this.aulasService.criarSerie(dados);
   }
 }
