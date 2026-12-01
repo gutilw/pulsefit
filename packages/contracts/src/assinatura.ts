@@ -43,3 +43,18 @@ export const assinaturaSchema = z.object({
   mensalidades: z.array(mensalidadeSchema),
 });
 export type Assinatura = z.infer<typeof assinaturaSchema>;
+
+/** GET /assinaturas/minha: a assinatura do aluno com o plano e a unidade (ou null) */
+export const minhaAssinaturaSchema = assinaturaSchema
+  .extend({
+    plano: z.object({
+      id: z.uuid(),
+      nome: z.string(),
+      duracaoMeses: z.number().int(),
+      valorMensalCentavos: z.number().int(),
+      limiteAulasSemana: z.number().int().nullable(),
+    }),
+    unidade: z.object({ id: z.uuid(), nome: z.string() }),
+  })
+  .nullable();
+export type MinhaAssinatura = z.infer<typeof minhaAssinaturaSchema>;

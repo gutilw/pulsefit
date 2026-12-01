@@ -87,5 +87,7 @@ export async function api<T = unknown>(caminho: string, opcoes: Opcoes = {}): Pr
   }
 
   if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  // Resposta vazia (ex.: a API devolveu null) vira null
+  const texto = await res.text();
+  return (texto ? JSON.parse(texto) : null) as T;
 }

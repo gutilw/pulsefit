@@ -11,6 +11,30 @@ export class AssinaturasService {
     private readonly configValores: ConfigValoresService,
   ) {}
 
+  /**
+   * A assinatura atual do aluno logado (a mais recente que não foi cancelada),
+   * com o plano, a unidade e as mensalidades. Devolve null se ele não tiver nenhuma.
+   */
+  async minha(usuarioId: string) {
+    return this.prisma.assinatura.findFirst({
+      where: { aluno: { usuarioId }, status: { not: 'CANCELADA' } },
+      orderBy: { criadoEm: 'desc' },
+      include: {
+        plano: {
+          select: {
+            id: true,
+            nome: true,
+            duracaoMeses: true,
+            valorMensalCentavos: true,
+            limiteAulasSemana: true,
+          },
+        },
+        unidade: { select: { id: true, nome: true } },
+        mensalidades: { orderBy: [{ vencimento: 'asc' }, { taxaMatricula: 'desc' }] },
+      },
+    });
+  }
+
   async contratar(usuarioId: string, dados: ContratarPlano) {
     // 1. A ficha do aluno que está logado (procurando pelo id do USUÁRIO)
     const aluno = await this.prisma.aluno.findUnique({ where: { usuarioId } });
