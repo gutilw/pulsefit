@@ -5,3 +5,4 @@ export * from './datas.ts';
 export * from './mensalidade.ts';
 export * from './cronograma.ts';
 export * from './suspensao.ts';
+export * from './serie.ts';
