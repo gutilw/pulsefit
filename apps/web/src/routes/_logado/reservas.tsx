@@ -5,6 +5,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { api, ErroApi } from '../../api/cliente';
 import { agruparPorDia, formatarDia, formatarHora, ordinal } from '../../utils/formatar';
+import { ConviteNotificacoes } from '../../componentes/ConviteNotificacoes';
 
 export const Route = createFileRoute('/_logado/reservas')({
   component: TelaReservas,
@@ -43,6 +44,8 @@ function TelaReservas() {
           {aviso}
         </p>
       )}
+      {/* Momento certo de convidar: a pessoa está olhando as reservas dela */}
+      {reservas.isSuccess && reservas.data.length > 0 && <ConviteNotificacoes />}
 
       {reservas.isPending && (
         <p className="text-zinc-400" role="status">
