@@ -19,6 +19,7 @@ import { PresencaModule } from './presenca/presenca.module';
 import { QrModule } from './qr/qr.module';
 import { CheckinsModule } from './checkins/checkins.module';
 import { ExerciciosModule } from './exercicios/exercicios.controller';
+import { FichasModule } from './fichas/fichas.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado.
@@ -43,6 +44,7 @@ import { ExerciciosModule } from './exercicios/exercicios.controller';
     QrModule,
     CheckinsModule,
     ExerciciosModule,
+    FichasModule,
     JobsModule.register(),
   ],
   controllers: [HealthController],
