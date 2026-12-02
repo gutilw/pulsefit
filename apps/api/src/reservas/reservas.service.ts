@@ -9,6 +9,7 @@ import {
 } from '@pulsefit/domain';
 import { travarAula } from '../aulas/travar-aula';
 import { PrismaService } from '../prisma/prisma.service';
+import { PushService } from '../push/push.service';
 
 /** O dia ("AAAA-MM-DD") de um horário, no calendário de Brasília */
 const diaEmBrasilia = (data: Date) =>
@@ -18,8 +19,10 @@ const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class ReservasService {
-  constructor(private readonly prisma: PrismaService) {}
-
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly push: PushService,
+  ) {}
   async reservar(usuarioId: string, aulaId: string) {
     // 1. A ficha do aluno logado
     const aluno = await this.prisma.aluno.findUnique({ where: { usuarioId } });
@@ -135,7 +138,7 @@ export class ReservasService {
     });
     if (!encontrada) throw new NotFoundException('Reserva não encontrada');
 
-    return this.prisma.$transaction(async (tx) => {
+    const resultado = await this.prisma.$transaction(async (tx) => {
       // 2. 🔒 Catraca da aula: ninguém mexe nas vagas dela enquanto cancelamos
       const aula = (await travarAula(tx, encontrada.aulaId))!;
       const agora = new Date();
@@ -195,6 +198,34 @@ export class ReservasService {
       }
 
       return { reserva: cancelada, promovida, bloqueadoAte };
+    });
+
+    // 7. Só DEPOIS de tudo gravado (fora da transação): avisa quem ganhou a vaga.
+    //    Fora, porque push depende da internet e é lento: não pode segurar a catraca da aula.
+    if (resultado.promovida) await this.avisarPromocao(resultado.promovida.id);
+    return resultado;
+  }
+
+  /** 🔔 "Saiu sua vaga!" para quem estava em 1º na fila */
+  private async avisarPromocao(reservaId: string) {
+    const reserva = await this.prisma.reserva.findUniqueOrThrow({
+      where: { id: reservaId },
+      include: { aluno: true, aula: { include: { modalidade: true } } },
+    });
+    // Ex.: "qui., 03/12, 19:00" (sempre no horário de Brasília)
+    const quando = reserva.aula.inicio.toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    await this.push.avisar(reserva.aluno.usuarioId, {
+      titulo: '🎉 Saiu sua vaga!',
+      corpo: `Você saiu da lista de espera de ${reserva.aula.modalidade.nome} (${quando}). Sua vaga está confirmada.`,
+      url: '/reservas',
+      tag: `vaga-${reserva.aulaId}`,
     });
   }
 }
