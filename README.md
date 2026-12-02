@@ -131,18 +131,49 @@ Senha de todos: `pulsefit123`
   da fila é sempre sem penalidade. Quando quem tinha vaga sai, o primeiro da fila é promovido na
   mesma transação; sem fila, a vaga fica livre.
 - **3 faltas em 30 dias** bloqueiam novas reservas por **7 dias** (`Aluno.bloqueadoAte`).
-- Pendências ligadas a outros marcos: marcar falta de quem não fez check-in (M5) e avisar por
-  push quem foi promovido da fila (M6).
+- **Falta sem check-in**: reserva `CONFIRMADA` de aula que já terminou vira `FALTA` (robô a cada
+  15 min), contando para o bloqueio.
+- Pendência ligada a outro marco: avisar por push quem foi promovido da fila (M6).
+
+### Check-in
+
+- **QR dinâmico com TOTP** (RFC 6238, HMAC-SHA1, 6 dígitos, janela de 30 s), o mesmo esquema dos
+  apps autenticadores. Cada aluno tem um segredo (`GET /qr/meu-segredo`); o celular gera o código
+  sozinho, até sem internet. O QR leva `idDoAluno.código`. A API aceita a janela atual e a anterior,
+  para tolerar relógios um pouco diferentes. Um print de mais de ~1 minuto é recusado. Testado com
+  os vetores oficiais da RFC.
+- A recepção lê o QR pela câmera (`qr-scanner`, num worker) ou cola o código.
+- **Regras** (`motivoParaRecusarCheckin`, no `domain`): assinatura `ATIVA`; plano com acesso a todas
+  as unidades ou a unidade de origem da assinatura; unidade abaixo da capacidade.
+- **Lotação nunca estoura**: o check-in trava a linha da unidade (`SELECT ... FOR UPDATE`).
+  Teste: 5 alunos ao mesmo tempo com 2 lugares → entram 2.
+- Um check-in aberto por aluno (regra `EXCLUDE` no banco): não dá para entrar duas vezes nem estar
+  em duas unidades.
+- **Presença**: a entrada confirma (`PRESENTE`) as reservas da mesma unidade cujas aulas começam em
+  até 15 minutos ou já estão em andamento.
+- **Lotação em tempo real** por SSE (`/unidades/:id/lotacao/stream`), só servidor → tela. Com várias
+  cópias da API, os avisos passam pelo Redis (pub/sub). O app lê o SSE com `fetch` (o `EventSource`
+  não manda o cabeçalho `Authorization`) e reconecta sozinho.
+- **Saída automática**: quem fica mais de 3h sem registrar a saída sai sozinho (saída = entrada +
+  3h), por um robô a cada 10 min.
+- **Um relógio só**: entrada e saída usam o relógio do banco (`now()`). O Postgres no Docker roda
+  dezenas de milissegundos adiantado em relação ao servidor; misturar os dois relógios fazia a saída
+  ficar "antes" da entrada.
 
 ## O app (front-end)
 
 Um só app para os quatro perfis. Depois do login, as abas mudam conforme o perfil:
 
-| Perfil              | Telas                                                                          |
-| ------------------- | ------------------------------------------------------------------------------ |
-| Aluno               | Aulas (grade + reservar), Reservas (ver e cancelar), Plano (contratar e pagar) |
-| Admin               | Aulas, Gerenciar (criar aula ou série recorrente)                              |
-| Recepção, Instrutor | Aulas (telas próprias chegam no M5 e no M7)                                    |
+| Perfil    | Telas                                                                                  |
+| --------- | -------------------------------------------------------------------------------------- |
+| Aluno     | Aulas (grade + reservar), Reservas (ver e cancelar), Meu QR, Plano (contratar e pagar) |
+| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas                         |
+| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente)                            |
+| Instrutor | Aulas (telas próprias no M7)                                                           |
+
+Para testar a recepção num computador só: aluno numa janela normal e recepção numa janela anônima
+(sessões separadas). Como a webcam não lê a própria tela, o "Meu QR" tem um botão "Copiar código"
+que só existe em desenvolvimento (`import.meta.env.DEV`) e não vai para a versão final.
 
 - **Sessão**: a pulseira de acesso (JWT de 15 min) fica só na memória do app, nunca no
   `localStorage`. A de renovação fica num cookie `httpOnly`, que o JavaScript não lê. Quando a de
@@ -166,6 +197,6 @@ Um só app para os quatro perfis. Depois do login, as abas mudam conforme o perf
 - [x] M2 — Financeiro
 - [x] M3 — Aulas e reservas
 - [x] M4 — Front-end base
-- [ ] M5 — Check-in
+- [x] M5 — Check-in
 - [ ] M6 — PWA (app instalável e offline)
 - [ ] M7 — Relatórios e polimento
