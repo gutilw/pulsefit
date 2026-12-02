@@ -4,7 +4,13 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "noEmit": true,
-    "types": ["vite/client", "@testing-library/jest-dom/vitest"]
+    "types": [
+      "vite/client",
+      "vite-plugin-pwa/react",
+      "vite-plugin-pwa/info",
+      "@testing-library/jest-dom/vitest"
+    ]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "pwa-assets.config.ts"],
+  "exclude": ["src/sw.ts"]
 }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
+    <title>PulseFit — sem internet</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #09090b;
+        color: #f4f4f5;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 2rem;
+        margin: 0.5rem 0;
+      }
+      span {
+        color: #22c55e;
+      }
+      p {
+        color: #a1a1aa;
+        max-width: 22rem;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.6rem 1.2rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #16a34a;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div aria-hidden="true" style="font-size: 3rem">📶</div>
+      <h1>Pulse<span>Fit</span></h1>
+      <p>Você está sem internet e esta página ainda não foi guardada no aparelho.</p>
+      <p>Assim que a conexão voltar, é só tentar de novo.</p>
+      <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </main>
+  </body>
+</html>
