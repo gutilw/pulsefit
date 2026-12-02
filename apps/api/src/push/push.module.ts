@@ -1,5 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { criarEnviadorPush, EnviadorPush } from './enviador-push';
+import { InscricoesPushService } from './inscricoes-push.service';
+import { PushController } from './push.controller';
 import { PushService } from './push.service';
 
 /**
@@ -8,7 +10,12 @@ import { PushService } from './push.service';
  */
 @Global()
 @Module({
-  providers: [PushService, { provide: EnviadorPush, useFactory: criarEnviadorPush }],
+  controllers: [PushController],
+  providers: [
+    PushService,
+    InscricoesPushService,
+    { provide: EnviadorPush, useFactory: criarEnviadorPush },
+  ],
   exports: [PushService],
 })
 export class PushModule {}
