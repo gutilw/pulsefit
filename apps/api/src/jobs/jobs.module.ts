@@ -1,8 +1,9 @@
 import { BullModule } from '@nestjs/bullmq';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { AgendadorService } from './agendador.service';
-import { FILA_FINANCEIRO, FILA_PRESENCA } from './filas';
+import { FILA_FINANCEIRO, FILA_LEMBRETES, FILA_PRESENCA } from './filas';
 import { FinanceiroProcessor } from './financeiro.processor';
+import { LembretesProcessor } from './lembretes.processor';
 import { PresencaProcessor } from './presenca.processor';
 
 /**
@@ -21,9 +22,13 @@ export class JobsModule {
         BullModule.forRoot({
           connection: { host: redis.hostname, port: Number(redis.port || 6379) },
         }),
-        BullModule.registerQueue({ name: FILA_FINANCEIRO }, { name: FILA_PRESENCA }),
+        BullModule.registerQueue(
+          { name: FILA_FINANCEIRO },
+          { name: FILA_PRESENCA },
+          { name: FILA_LEMBRETES },
+        ),
       ],
-      providers: [FinanceiroProcessor, PresencaProcessor, AgendadorService],
+      providers: [FinanceiroProcessor, PresencaProcessor, LembretesProcessor, AgendadorService],
     };
   }
 }

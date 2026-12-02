@@ -3,7 +3,10 @@ import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common'
 import type { Queue } from 'bullmq';
 import {
   FILA_FINANCEIRO,
+  FILA_LEMBRETES,
   FILA_PRESENCA,
+  JOB_LEMBRAR_AULAS,
+  JOB_LEMBRAR_MENSALIDADES,
   JOB_MARCAR_FALTAS,
   JOB_SAIDA_AUTOMATICA,
   JOB_SUSPENDER_INADIMPLENTES,
@@ -23,6 +26,7 @@ export class AgendadorService implements OnApplicationBootstrap {
   constructor(
     @InjectQueue(FILA_FINANCEIRO) private readonly filaFinanceiro: Queue,
     @InjectQueue(FILA_PRESENCA) private readonly filaPresenca: Queue,
+    @InjectQueue(FILA_LEMBRETES) private readonly filaLembretes: Queue,
   ) {}
 
   async onApplicationBootstrap() {
@@ -41,6 +45,19 @@ export class AgendadorService implements OnApplicationBootstrap {
       { every: 15 * 60_000 }, // a cada 15 minutos
       { name: JOB_MARCAR_FALTAS, opts: TENTATIVAS },
     );
-    this.logger.log('Robôs agendados: suspensão (3h), saída automática (10 min), faltas (15 min)');
+    await this.filaLembretes.upsertJobScheduler(
+      'lembrar-aulas',
+      { every: 10 * 60_000 }, // a cada 10 minutos (aulas que começam em 30–60 min)
+      { name: JOB_LEMBRAR_AULAS, opts: TENTATIVAS },
+    );
+    await this.filaLembretes.upsertJobScheduler(
+      'lembrar-mensalidades',
+      { pattern: '0 9 * * *', tz: 'America/Sao_Paulo' }, // todo dia às 9h (não acorda ninguém)
+      { name: JOB_LEMBRAR_MENSALIDADES, opts: TENTATIVAS },
+    );
+    this.logger.log(
+      'Robôs agendados: suspensão (3h), saída automática (10 min), faltas (15 min), ' +
+        'lembrete de aula (10 min), lembrete de mensalidade (9h)',
+    );
   }
 }
