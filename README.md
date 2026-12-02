@@ -164,12 +164,12 @@ Senha de todos: `pulsefit123`
 
 Um só app para os quatro perfis. Depois do login, as abas mudam conforme o perfil:
 
-| Perfil    | Telas                                                                                  |
-| --------- | -------------------------------------------------------------------------------------- |
-| Aluno     | Aulas (grade + reservar), Reservas (ver e cancelar), Meu QR, Plano (contratar e pagar) |
-| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas                         |
-| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente)                            |
-| Instrutor | Aulas (telas próprias no M7)                                                           |
+| Perfil    | Telas                                                                    |
+| --------- | ------------------------------------------------------------------------ |
+| Aluno     | Aulas, Reservas, Treino (ficha de hoje, funciona offline), Meu QR, Plano |
+| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas           |
+| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente)              |
+| Instrutor | Aulas, Fichas (montar e editar a ficha de treino de cada aluno)          |
 
 Para testar a recepção num computador só: aluno numa janela normal e recepção numa janela anônima
 (sessões separadas). Como a webcam não lê a própria tela, o "Meu QR" tem um botão "Copiar código"
@@ -189,6 +189,86 @@ que só existe em desenvolvimento (`import.meta.env.DEV`) e não vai para a vers
 - Toda tela tem estado de carregando, erro (com "Tentar de novo") e vazio. Formulários com
   `label`, mensagens com `role="alert"`/`role="status"`, foco visível e navegação por teclado.
 - Testes das telas com Testing Library, abrindo o app inteiro (rotas e login) com a API simulada.
+
+## PWA: instalável e offline
+
+O app é um PWA (`vite-plugin-pwa` no modo `injectManifest`): o Service Worker é nosso, em
+`apps/web/src/sw.ts`, escrito com Workbox.
+
+- **Instalável**: `manifest.webmanifest` com nome, cores, `display: standalone`, ícones (inclusive
+  _maskable_, gerados de `public/icone.svg` com `pnpm --filter @pulsefit/web gerar-icones`) e
+  atalhos "Meu QR" e "Treino de hoje" (segurar o ícone do app).
+- **Versão nova**: quando o Service Worker muda, aparece "Nova versão disponível" com **Atualizar** e
+  **Depois**. Nada é trocado sem a pessoa aceitar, para não recarregar no meio de um treino ou de um
+  check-in. O app também procura versão nova a cada hora.
+- **Indicadores**: faixa "Você está offline" (eventos `online`/`offline`) e, para o aluno, quantos
+  treinos ainda estão esperando internet. Os recusados pela API aparecem com o motivo.
+
+### Estratégias de cache
+
+Cada tipo de dado tem a estratégia que combina com o quanto ele pode estar velho:
+
+| Recurso                                   | Estratégia                                    | Por quê                                                                                                                                               |
+| ----------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JS, CSS, ícones, fontes, `index.html`     | **Precache** (cache-first)                    | Mudam só quando sai uma versão nova, e aí a lista inteira é trocada de uma vez (cada arquivo tem um hash). Abre na hora e funciona sem internet.      |
+| Navegação (`/aulas`, `/treino`...)        | App shell (`index.html` do precache)          | É um SPA: qualquer endereço abre o mesmo esqueleto, que funciona offline. `/api/*` nunca é tratado como tela.                                         |
+| Grade de aulas (`GET /api/aulas`)         | **Stale-while-revalidate** (20 itens, 7 dias) | Mostrar a grade de ontem na hora é melhor que uma tela vazia; em paralelo busca a nova. A vaga em si é sempre conferida pela API na hora de reservar. |
+| Fichas de treino e treinos feitos         | **IndexedDB + fila de sincronização**         | Precisam funcionar 100% offline e o aluno escreve dados. Cache HTTP não guarda escrita; o IndexedDB guarda.                                           |
+| Pagamentos, check-in, login, resto da API | **Network-only**                              | Dado sensível ou que muda a todo momento (status da mensalidade, lotação, sessão) nunca pode vir velho do cache.                                      |
+| Sem rede e sem cache                      | Página `offline.html`                         | Uma explicação amigável no lugar da tela de erro do navegador.                                                                                        |
+
+Em desenvolvimento (`pnpm dev`) o Service Worker fica desligado, para o cache não confundir quem
+está programando. Para testar o PWA de verdade:
+
+```bash
+pnpm --filter @pulsefit/web build
+pnpm --filter @pulsefit/web preview   # http://localhost:4173 (com a API rodando na 3000)
+```
+
+### Treinos offline
+
+1. Com internet, as fichas do aluno (`GET /fichas/minhas`) são guardadas no **IndexedDB** (Dexie,
+   `apps/web/src/offline`). Sem internet, ou com a API fora do ar (5xx), a tela usa essa cópia e
+   avisa que ela veio do aparelho.
+2. Ao concluir o treino, ele é **guardado primeiro** no IndexedDB, numa fila, e só depois enviado.
+   Se o envio falhar no meio, nada se perde.
+3. A fila é enviada por **Background Sync** (Chrome e Android: o navegador acorda o Service Worker
+   quando a internet volta, mesmo com o app fechado). Lá não existe a pulseira de acesso, que vive
+   na memória da tela; o Service Worker pega uma nova com o cookie de renovação.
+4. **Plano B**, para navegadores sem Background Sync (Firefox, Safari) e como reforço nos outros: a
+   tela envia a fila ao abrir o app, quando a internet volta e quando o app volta para a frente.
+5. `POST /execucoes/sync` recebe lotes de até 50 treinos e responde **um resultado por treino**:
+   `SALVA` e `JA_EXISTIA` saem da fila; `REJEITADA` (ex.: ficha de outra pessoa, série repetida,
+   data no futuro) fica guardada com o motivo para o aluno ver, porque reenviar não adianta. Um
+   treino ruim não trava os outros.
+
+### Conflitos offline: nenhum dado se perde
+
+O caso difícil: o aluno abre a ficha, fica sem internet e treina; enquanto isso, o instrutor muda a
+ficha. Quando o treino chega, a ficha "atual" já é outra.
+
+- **Fichas versionadas e imutáveis.** Editar uma ficha **não altera nada**: cria a versão seguinte
+  (`FichaVersao` 1, 2, 3...). Os itens de uma versão nunca mudam e nunca são apagados.
+- **O treino diz de qual versão ele é.** Cada execução guarda a `versaoId` que o aluno tinha no
+  celular, e cada série aponta para o item daquela versão. O treino feito na versão 1 entra como
+  versão 1, mesmo que a 2 já exista. Não há "mesclar" nem "o último vence": os dois registros são
+  verdadeiros e continuam no banco.
+- **Sem duplicar (idempotência).** O `clientId` de cada treino é criado no celular e é `@unique` no
+  banco. Se o mesmo treino chegar duas vezes (a resposta se perdeu e o celular reenviou, ou o
+  Background Sync e a tela enviaram juntos), a segunda vez responde `JA_EXISTIA`. Se as duas
+  chegarem no mesmo instante, o `@unique` deixa só uma entrar e a outra vira `JA_EXISTIA`.
+- **Duas edições ao mesmo tempo.** Criar versão trava a linha da ficha (`SELECT ... FOR UPDATE`): se
+  dois instrutores salvarem juntos, viram as versões 2 e 3, nunca duas "versão 2".
+- **Quando foi feito e quando chegou.** `feitoEm` é o relógio do celular (quando o aluno treinou) e
+  `recebidoEm` é o do banco (quando chegou). Um treino com data no futuro (mais de 5 minutos de
+  tolerância) é recusado.
+- **Celular compartilhado.** A fila e as fichas guardadas são separadas por pessoa: se outra pessoa
+  entrar no mesmo aparelho, os treinos de cada uma vão com a conta certa.
+
+Testes: `apps/api/test/execucoes.test.ts` (conflito com versão nova, reenvio, envio simultâneo,
+lote misto) e `apps/api/test/fichas.test.ts` (versões e edição simultânea); no app,
+`fila-offline.test.ts`, `fichas-offline.test.tsx` e `treino.test.tsx` (inclusive concluir sem
+internet).
 
 ## Roteiro
 
