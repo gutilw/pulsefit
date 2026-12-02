@@ -7,3 +7,4 @@ export * from './assinatura.ts';
 export * from './aulas.ts';
 export * from './reservas.ts';
 export * from './checkin.ts';
+export * from './treinos.ts';

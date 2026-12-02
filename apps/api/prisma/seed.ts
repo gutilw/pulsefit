@@ -169,6 +169,90 @@ async function main() {
       }
     }
 
+    // Catálogo de exercícios
+    const exercicios = [
+      { nome: 'Supino reto', grupoMuscular: 'Peito' },
+      { nome: 'Crucifixo com halteres', grupoMuscular: 'Peito' },
+      { nome: 'Puxada frontal', grupoMuscular: 'Costas' },
+      { nome: 'Remada baixa', grupoMuscular: 'Costas' },
+      { nome: 'Agachamento livre', grupoMuscular: 'Pernas' },
+      { nome: 'Leg press 45°', grupoMuscular: 'Pernas' },
+      { nome: 'Cadeira extensora', grupoMuscular: 'Pernas' },
+      { nome: 'Desenvolvimento com halteres', grupoMuscular: 'Ombros' },
+      { nome: 'Rosca direta', grupoMuscular: 'Bíceps' },
+      { nome: 'Tríceps na polia', grupoMuscular: 'Tríceps' },
+      { nome: 'Prancha', grupoMuscular: 'Abdômen' },
+    ];
+    for (const e of exercicios) {
+      await db.exercicio.upsert({ where: { nome: e.nome }, update: {}, create: e });
+    }
+
+    // Uma ficha de exemplo para o aluno (só se ele ainda não tiver nenhuma)
+    const aluno = await db.aluno.findUniqueOrThrow({ where: { usuarioId: loginAluno.id } });
+    if ((await db.fichaTreino.count({ where: { alunoId: aluno.id } })) === 0) {
+      const ex = async (nome: string) =>
+        (await db.exercicio.findUniqueOrThrow({ where: { nome } })).id;
+      await db.fichaTreino.create({
+        data: {
+          alunoId: aluno.id,
+          instrutorId: instrutor.id,
+          nome: 'Treino A — Peito, ombros e tríceps',
+          versoes: {
+            create: {
+              numero: 1,
+              validaAte: new Date(somarDias(hojeEmBrasilia(), 60)),
+              observacoes: 'Aqueça 5 minutos na esteira antes de começar.',
+              itens: {
+                create: [
+                  {
+                    ordem: 1,
+                    exercicioId: await ex('Supino reto'),
+                    series: 3,
+                    repeticoes: 10,
+                    cargaKg: 40,
+                    descansoSegundos: 90,
+                  },
+                  {
+                    ordem: 2,
+                    exercicioId: await ex('Crucifixo com halteres'),
+                    series: 3,
+                    repeticoes: 12,
+                    cargaKg: 12,
+                    descansoSegundos: 60,
+                  },
+                  {
+                    ordem: 3,
+                    exercicioId: await ex('Desenvolvimento com halteres'),
+                    series: 3,
+                    repeticoes: 10,
+                    cargaKg: 14,
+                    descansoSegundos: 60,
+                  },
+                  {
+                    ordem: 4,
+                    exercicioId: await ex('Tríceps na polia'),
+                    series: 3,
+                    repeticoes: 12,
+                    cargaKg: 25,
+                    descansoSegundos: 60,
+                    observacoes: 'Cotovelos colados ao corpo',
+                  },
+                  {
+                    ordem: 5,
+                    exercicioId: await ex('Prancha'),
+                    series: 3,
+                    repeticoes: 1,
+                    descansoSegundos: 45,
+                    observacoes: '1 repetição = 40 segundos',
+                  },
+                ],
+              },
+            },
+          },
+        },
+      });
+    }
+
     console.log('🌱 Seed pronto!');
     console.log(`   ${await db.usuario.count()} usuários (senha de todos: ${SENHA_PADRAO})`);
     console.log(`   ${await db.plano.count()} planos`);

@@ -60,20 +60,22 @@ model Plano {
 }
 
 model Aluno {
-  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuarioId    String       @unique @db.Uuid
-  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String           @unique @db.Uuid
+  usuario      Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   nome         String
-  cpf          String       @unique
-  nascimento   DateTime     @db.Date
+  cpf          String           @unique
+  nascimento   DateTime         @db.Date
   telefone     String
   bloqueadoAte DateTime?
   segredoQr    String?
-  criadoEm     DateTime     @default(now())
-  atualizadoEm DateTime     @default(now()) @updatedAt
+  criadoEm     DateTime         @default(now())
+  atualizadoEm DateTime         @default(now()) @updatedAt
   assinaturas  Assinatura[]
   reservas     Reserva[]
   checkins     Checkin[]
+  fichas       FichaTreino[]
+  execucoes    ExecucaoTreino[]
 }
 
 // Cada login abre uma sessão. Guarda só o HASH da pulseira de renovação (refresh token).
@@ -193,16 +195,17 @@ model Sala {
 }
 
 model Instrutor {
-  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuarioId    String       @unique @db.Uuid
-  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String        @unique @db.Uuid
+  usuario      Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   nome         String
-  cpf          String       @unique
-  cref         String       @unique
+  cpf          String        @unique
+  cref         String        @unique
   modalidades  Modalidade[]
-  criadoEm     DateTime     @default(now())
-  atualizadoEm DateTime     @default(now()) @updatedAt
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @default(now()) @updatedAt
   aulas        Aula[]
+  fichas       FichaTreino[]
 }
 
 model Aula {
@@ -262,4 +265,94 @@ model Checkin {
 
   @@index([unidadeId, saida])
   @@index([alunoId, entrada])
+}
+
+// ===================================================================
+// Treinos
+// ===================================================================
+
+/// Catálogo de exercícios da rede (supino, agachamento...)
+model Exercicio {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome          String      @unique
+  grupoMuscular String
+  criadoEm      DateTime    @default(now())
+  itens         ItemFicha[]
+}
+
+/// A ficha em si ("Treino A — Peito e tríceps"). O conteúdo fica nas versões.
+model FichaTreino {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alunoId      String        @db.Uuid
+  aluno        Aluno         @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  instrutorId  String        @db.Uuid
+  instrutor    Instrutor     @relation(fields: [instrutorId], references: [id])
+  nome         String
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @default(now()) @updatedAt
+  versoes      FichaVersao[]
+
+  @@index([alunoId])
+}
+
+/// Uma "foto" da ficha. Nunca é alterada: editar a ficha = criar a versão seguinte.
+model FichaVersao {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fichaId     String           @db.Uuid
+  ficha       FichaTreino      @relation(fields: [fichaId], references: [id], onDelete: Cascade)
+  numero      Int
+  validaAte   DateTime         @db.Date
+  observacoes String?
+  criadoEm    DateTime         @default(now()) @db.Timestamptz(3)
+  itens       ItemFicha[]
+  execucoes   ExecucaoTreino[]
+
+  @@unique([fichaId, numero])
+}
+
+/// Um exercício dentro de uma versão da ficha: 3 séries de 10, 40 kg, 60 s de descanso
+model ItemFicha {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  versaoId         String           @db.Uuid
+  versao           FichaVersao      @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+  exercicioId      String           @db.Uuid
+  exercicio        Exercicio        @relation(fields: [exercicioId], references: [id])
+  ordem            Int
+  series           Int
+  repeticoes       Int
+  cargaKg          Float?
+  descansoSegundos Int
+  observacoes      String?
+  seriesFeitas     SerieExecutada[]
+
+  @@unique([versaoId, ordem])
+}
+
+/// Um treino feito pelo aluno (pode ter sido registrado offline e chegado depois)
+model ExecucaoTreino {
+  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId   String           @unique @db.Uuid
+  alunoId    String           @db.Uuid
+  aluno      Aluno            @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  versaoId   String           @db.Uuid
+  versao     FichaVersao      @relation(fields: [versaoId], references: [id])
+  feitoEm    DateTime         @db.Timestamptz(3)
+  recebidoEm DateTime         @default(now()) @db.Timestamptz(3)
+  series     SerieExecutada[]
+
+  @@index([alunoId, feitoEm])
+}
+
+/// Cada série que o aluno realmente fez: quantas repetições e com quanto peso
+model SerieExecutada {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  execucaoId String         @db.Uuid
+  execucao   ExecucaoTreino @relation(fields: [execucaoId], references: [id], onDelete: Cascade)
+  itemId     String         @db.Uuid
+  item       ItemFicha      @relation(fields: [itemId], references: [id])
+  numero     Int
+  repeticoes Int
+  cargaKg    Float
+
+  @@unique([execucaoId, itemId, numero])
 }
