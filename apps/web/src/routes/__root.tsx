@@ -1,6 +1,7 @@
 import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router';
 import type { Auth } from '../auth/AuthProvider';
 import { AvisoNovaVersao } from '../componentes/AvisoNovaVersao';
+import { BannerOffline } from '../componentes/BannerOffline';
 
 /** O que toda tela recebe do app (ex.: quem está logado) */
 export interface ContextoDoApp {
@@ -12,6 +13,7 @@ export const Route = createRootRouteWithContext<ContextoDoApp>()({
     <>
       <Outlet />
       {/* Avisos que valem para o app inteiro (em qualquer tela) */}
+      <BannerOffline />
       <AvisoNovaVersao />
     </>
   ),
