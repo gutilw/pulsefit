@@ -6,6 +6,7 @@ import { IndicadorPendentes } from './IndicadorPendentes';
 const ABAS_DO_ALUNO = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
   { para: '/reservas', rotulo: 'Reservas', icone: '🎟️' },
+  { para: '/treino', rotulo: 'Treino', icone: '🏋️' },
   { para: '/meu-qr', rotulo: 'Meu QR', icone: '🔳' },
   { para: '/plano', rotulo: 'Plano', icone: '💳' },
 ] as const;
