@@ -22,8 +22,11 @@ const ABAS_DA_RECEPCAO = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
 ] as const;
 
-const ABAS_DA_EQUIPE = [{ para: '/aulas', rotulo: 'Aulas', icone: '📅' }] as const;
-
+// Quem sobra aqui é o INSTRUTOR
+const ABAS_DA_EQUIPE = [
+  { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
+  { para: '/fichas', rotulo: 'Fichas', icone: '📋' },
+] as const;
 /**
  * Moldura das telas de quem está logado:
  * cabeçalho no topo, a tela no meio e a barra de abas embaixo (jeito de app de celular).
