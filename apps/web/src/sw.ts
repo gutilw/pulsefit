@@ -11,8 +11,11 @@
  *    na hora e, em paralelo, busca a nova para a próxima vez.
  *  - Pagamentos, check-in, login e o resto da API → NETWORK-ONLY (sem cache): dado sensível
  *    ou que muda a todo momento nunca pode vir velho do cache.
+ *  - Fichas de treino e treinos feitos → NÃO passam por aqui: ficam no IndexedDB (src/offline)
+ *    e os treinos são enviados pela fila de sincronização (Background Sync + plano B).
  */
 /// <reference lib="webworker" />
+import type { LoginResposta, ResultadoSync } from '@pulsefit/contracts';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -24,10 +27,16 @@ import {
 } from 'workbox-precaching';
 import { NavigationRoute, registerRoute, setCatchHandler } from 'workbox-routing';
 import { NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
+import { enviarFila, TAG_SYNC_TREINOS } from './offline/fila';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
+
+/** O evento do Background Sync (ainda não vem nos tipos padrão do TypeScript) */
+interface SyncEvent extends ExtendableEvent {
+  readonly tag: string;
+}
 
 // 1. Arquivos do app (a lista é gerada no build pelo vite-plugin-pwa)
 precacheAndRoute(self.__WB_MANIFEST);
@@ -62,7 +71,41 @@ setCatchHandler(async ({ request }) => {
   return Response.error();
 });
 
-// 6. Versão nova: o app pergunta ao usuário e, se ele aceitar, manda "SKIP_WAITING"
+// 6. BACKGROUND SYNC: quando a internet volta (mesmo com o app fechado), o navegador
+//    acorda este Service Worker com o pedido "enviar-treinos" e ele esvazia a fila.
+self.addEventListener('sync', (evento) => {
+  const sync = evento as SyncEvent;
+  if (sync.tag === TAG_SYNC_TREINOS) sync.waitUntil(enviarTreinosGuardados());
+});
+
+/**
+ * Aqui não existe a pulseira de acesso (ela vive na memória da tela, que pode estar fechada).
+ * Então o Service Worker pega uma nova com o cookie de renovação, igual a tela faz ao abrir.
+ */
+async function enviarTreinosGuardados() {
+  const renovacao = await fetch('/api/auth/refresh', {
+    method: 'POST',
+    credentials: 'same-origin',
+  });
+  if (!renovacao.ok) return; // sem sessão: a tela envia quando a pessoa entrar de novo
+  const { accessToken, usuario } = (await renovacao.json()) as LoginResposta;
+
+  const resumo = await enviarFila(usuario.id, async (execucoes) => {
+    const res = await fetch('/api/execucoes/sync', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ execucoes }),
+    });
+    if (!res.ok) throw new Error(`A API respondeu ${res.status}`);
+    return (await res.json()) as ResultadoSync;
+  });
+
+  // Falhar aqui faz o navegador tentar de novo mais tarde (com intervalos cada vez maiores)
+  if (resumo.pendentes > 0) throw new Error('Ainda há treinos esperando');
+}
+
+// 7. Versão nova: o app pergunta ao usuário e, se ele aceitar, manda "SKIP_WAITING"
 self.addEventListener('message', (evento) => {
   if (evento.data?.type === 'SKIP_WAITING') void self.skipWaiting();
 });

@@ -1,5 +1,6 @@
 import { Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../auth/AuthProvider';
+import { useSincronizacaoAutomatica } from '../offline/sincronizacao';
 
 const ABAS_DO_ALUNO = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
@@ -36,6 +37,9 @@ export function LayoutLogado() {
         : usuario?.perfil === 'RECEPCAO'
           ? ABAS_DA_RECEPCAO
           : ABAS_DA_EQUIPE;
+
+  // Treinos feitos offline: envia sozinho quando a internet voltar (só aluno treina)
+  useSincronizacaoAutomatica(usuario?.perfil === 'ALUNO' ? usuario.id : null);
 
   async function aoSair() {
     await sair();
