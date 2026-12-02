@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { useSincronizacaoAutomatica } from '../offline/sincronizacao';
+import { IndicadorPendentes } from './IndicadorPendentes';
 
 const ABAS_DO_ALUNO = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
@@ -62,6 +63,8 @@ export function LayoutLogado() {
       </header>
 
       <main className="mx-auto max-w-2xl">
+        {/* Só aluno registra treino, então só ele tem fila */}
+        {usuario?.perfil === 'ALUNO' && <IndicadorPendentes usuarioId={usuario.id} />}
         <Outlet />
       </main>
 
