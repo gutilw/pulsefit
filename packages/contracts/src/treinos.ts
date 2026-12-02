@@ -87,3 +87,49 @@ export const fichaSchema = z.object({
   versao: versaoFichaSchema,
 });
 export type Ficha = z.infer<typeof fichaSchema>;
+
+// ───────────────────────── Execução: o aluno registra o treino (offline) ─────────────────────────
+
+/** Uma série que o aluno fez: qual exercício da ficha, qual série, quantas repetições e com quanto peso */
+export const serieExecutadaEntradaSchema = z.object({
+  itemId: z.uuid('Exercício da ficha inválido'),
+  numero: z.number().int().min(1),
+  repeticoes: z.number().int().min(0).max(100),
+  cargaKg: z.number().min(0).max(500),
+});
+export type SerieExecutadaEntrada = z.infer<typeof serieExecutadaEntradaSchema>;
+
+/** Um treino feito, como o celular guardou (o clientId é criado NO CELULAR) */
+export const execucaoEntradaSchema = z.object({
+  clientId: z.uuid('clientId inválido'),
+  versaoId: z.uuid('Versão da ficha inválida'),
+  feitoEm: z.iso.datetime({ offset: true }),
+  series: z.array(serieExecutadaEntradaSchema).min(1, 'Registre pelo menos uma série').max(300),
+});
+export type ExecucaoEntrada = z.infer<typeof execucaoEntradaSchema>;
+
+/** POST /execucoes/sync — o lote de treinos que estava esperando internet */
+export const sincronizarExecucoesSchema = z.object({
+  execucoes: z.array(execucaoEntradaSchema).min(1).max(50),
+});
+export type SincronizarExecucoes = z.infer<typeof sincronizarExecucoesSchema>;
+
+/**
+ * O que aconteceu com cada treino do lote:
+ * - SALVA: entrou agora
+ * - JA_EXISTIA: já tinha chegado antes (envio repetido) — o celular pode apagar da fila
+ * - REJEITADA: tem algo errado nele (motivo explica) — não adianta reenviar
+ */
+export const statusSyncSchema = z.enum(['SALVA', 'JA_EXISTIA', 'REJEITADA']);
+export type StatusSync = z.infer<typeof statusSyncSchema>;
+
+export const resultadoSyncSchema = z.object({
+  resultados: z.array(
+    z.object({
+      clientId: z.uuid(),
+      status: statusSyncSchema,
+      motivo: z.string().nullable(),
+    }),
+  ),
+});
+export type ResultadoSync = z.infer<typeof resultadoSyncSchema>;
