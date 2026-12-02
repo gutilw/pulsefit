@@ -106,6 +106,17 @@ function TelaMeuQr() {
           <p className="max-w-72 text-xs text-zinc-500">
             🔒 O código muda a cada 30 segundos: um print não serve para entrar.
           </p>
+          {/* Só no modo de desenvolvimento (pnpm dev): para testar a recepção no mesmo computador,
+              já que a webcam não consegue ler a própria tela. Na versão final, isto não existe. */}
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              onClick={() => void navigator.clipboard.writeText(qr.conteudo)}
+              className="rounded-lg border border-dashed border-zinc-600 px-3 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800"
+            >
+              📋 Copiar código (só para testes)
+            </button>
+          )}
         </>
       )}
     </section>
