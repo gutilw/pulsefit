@@ -46,3 +46,10 @@ export const alunoSchema = z.object({
 });
 
 export type Aluno = z.infer<typeof alunoSchema>;
+
+/** GET /alunos/resumo: só o necessário para escolher um aluno numa lista (sem CPF, telefone...) */
+export const alunoResumoSchema = z.object({
+  id: z.uuid(),
+  nome: z.string(),
+});
+export type AlunoResumo = z.infer<typeof alunoResumoSchema>;

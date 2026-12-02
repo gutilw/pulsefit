@@ -20,6 +20,14 @@ export class AlunosService {
     });
   }
 
+  // Só id e nome, em ordem alfabética
+  resumo() {
+    return this.prisma.aluno.findMany({
+      select: { id: true, nome: true },
+      orderBy: { nome: 'asc' },
+    });
+  }
+
   // Cria o login E a ficha do aluno, de uma vez só
   async criar(dados: CriarAluno) {
     // Separa: email e senha vão para o Usuario; o resto ("ficha") vai para o Aluno

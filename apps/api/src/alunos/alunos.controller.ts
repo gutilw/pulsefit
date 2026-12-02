@@ -15,6 +15,13 @@ export class AlunosController {
     return this.alunosService.listar();
   }
 
+  // Só id e nome (sem CPF, telefone...): o instrutor escolhe de quem é a ficha
+  @Perfis('ADMIN', 'RECEPCAO', 'INSTRUTOR')
+  @Get('resumo')
+  resumo() {
+    return this.alunosService.resumo();
+  }
+
   // Só a equipe (admin e recepção) cadastra alunos
   @Perfis('ADMIN', 'RECEPCAO')
   @Post()
