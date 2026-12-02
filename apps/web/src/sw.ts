@@ -15,7 +15,7 @@
  *    e os treinos são enviados pela fila de sincronização (Background Sync + plano B).
  */
 /// <reference lib="webworker" />
-import type { LoginResposta, ResultadoSync } from '@pulsefit/contracts';
+import type { AvisoPush, LoginResposta, ResultadoSync } from '@pulsefit/contracts';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -105,7 +105,41 @@ async function enviarTreinosGuardados() {
   if (resumo.pendentes > 0) throw new Error('Ainda há treinos esperando');
 }
 
-// 7. Versão nova: o app pergunta ao usuário e, se ele aceitar, manda "SKIP_WAITING"
+// 7. PUSH: chegou uma notificação da API (mesmo com o app fechado) → mostra na tela
+self.addEventListener('push', (evento) => {
+  const aviso = (evento.data?.json() ?? {}) as Partial<AvisoPush>;
+  evento.waitUntil(
+    self.registration.showNotification(aviso.titulo ?? 'PulseFit', {
+      body: aviso.corpo ?? '',
+      icon: '/pwa-192x192.png',
+      badge: '/pwa-64x64.png',
+      lang: 'pt-BR',
+      // mesma tag = substitui a anterior em vez de empilhar
+      ...(aviso.tag ? { tag: aviso.tag } : {}),
+      data: { url: aviso.url ?? '/' },
+    }),
+  );
+});
+
+// 8. Tocou na notificação: abre o app na tela certa (ou traz para a frente se já estiver aberto)
+self.addEventListener('notificationclick', (evento) => {
+  evento.notification.close();
+  const url = (evento.notification.data as { url?: string } | null)?.url ?? '/';
+  evento.waitUntil(
+    (async () => {
+      const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const aberta = janelas[0];
+      if (aberta) {
+        await aberta.focus();
+        await aberta.navigate(url);
+      } else {
+        await self.clients.openWindow(url);
+      }
+    })(),
+  );
+});
+
+// 9. Versão nova: o app pergunta ao usuário e, se ele aceitar, manda "SKIP_WAITING"
 self.addEventListener('message', (evento) => {
   if (evento.data?.type === 'SKIP_WAITING') void self.skipWaiting();
 });
