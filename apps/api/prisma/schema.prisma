@@ -35,15 +35,16 @@ enum Perfil {
 }
 
 model Usuario {
-  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email        String     @unique
-  senhaHash    String
-  perfil       Perfil
-  aluno        Aluno?
-  sessoes      Sessao[]
-  criadoEm     DateTime   @default(now())
-  atualizadoEm DateTime   @default(now()) @updatedAt
-  instrutor    Instrutor?
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email          String          @unique
+  senhaHash      String
+  perfil         Perfil
+  aluno          Aluno?
+  sessoes        Sessao[]
+  criadoEm       DateTime        @default(now())
+  atualizadoEm   DateTime        @default(now()) @updatedAt
+  instrutor      Instrutor?
+  inscricoesPush InscricaoPush[]
 }
 
 model Plano {
@@ -138,6 +139,7 @@ model Mensalidade {
   valorOriginalCentavos Int
   taxaMatricula         Boolean           @default(false)
   status                StatusMensalidade @default(ABERTA)
+  lembreteEnviadoEm     DateTime?
 
   // Preenchidos só quando for paga (por isso o "?": podem ficar vazios)
   pagoEm            DateTime?
@@ -238,15 +240,16 @@ enum StatusReserva {
 }
 
 model Reserva {
-  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  aulaId       String        @db.Uuid
-  aula         Aula          @relation(fields: [aulaId], references: [id], onDelete: Cascade)
-  alunoId      String        @db.Uuid
-  aluno        Aluno         @relation(fields: [alunoId], references: [id], onDelete: Cascade)
-  status       StatusReserva
-  canceladaEm  DateTime?
-  criadoEm     DateTime      @default(now()) @db.Timestamptz(6)
-  atualizadoEm DateTime      @default(now()) @updatedAt
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  aulaId            String        @db.Uuid
+  aula              Aula          @relation(fields: [aulaId], references: [id], onDelete: Cascade)
+  alunoId           String        @db.Uuid
+  aluno             Aluno         @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  status            StatusReserva
+  canceladaEm       DateTime?
+  lembreteEnviadoEm DateTime?
+  criadoEm          DateTime      @default(now()) @db.Timestamptz(6)
+  atualizadoEm      DateTime      @default(now()) @updatedAt
 
   @@index([aulaId, status, criadoEm])
   @@index([alunoId, status])
@@ -355,4 +358,23 @@ model SerieExecutada {
   cargaKg    Float
 
   @@unique([execucaoId, itemId, numero])
+}
+
+// ===================================================================
+// Notificações push
+// ===================================================================
+
+/// O "endereço de entrega" de notificações de UM aparelho (celular, notebook...)
+model InscricaoPush {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId String   @db.Uuid
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  /// O link do serviço de push (Google, Apple, Mozilla...). Cada aparelho tem o seu.
+  endpoint  String   @unique
+  /// As duas chaves que o navegador gera para a mensagem chegar criptografada
+  p256dh    String
+  auth      String
+  criadoEm  DateTime @default(now())
+
+  @@index([usuarioId])
 }
