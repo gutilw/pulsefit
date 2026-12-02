@@ -106,3 +106,15 @@ export const sessaoDeAluno = {
     },
   }),
 };
+
+/** Uma sessão de instrutor já logada */
+export const sessaoDeInstrutor = {
+  'POST /api/auth/refresh': Response.json({
+    accessToken: 'pulseira',
+    usuario: {
+      id: '44444444-4444-4444-8444-444444444444',
+      email: 'instrutor@pulsefit.dev',
+      perfil: 'INSTRUTOR',
+    },
+  }),
+};
