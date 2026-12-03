@@ -58,13 +58,21 @@ export function LayoutLogado() {
         <span className="text-lg font-bold">
           Pulse<span className="text-green-500">Fit</span>
         </span>
-        <button
-          type="button"
-          onClick={aoSair}
-          className="rounded-md px-3 py-1 text-sm text-zinc-300 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-green-500"
-        >
-          Sair
-        </button>
+        <div className="flex items-center gap-1">
+          <Link
+            to="/unidades"
+            className="rounded-md px-3 py-1 text-sm text-zinc-300 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-green-500"
+          >
+            📍 Unidades
+          </Link>
+          <button
+            type="button"
+            onClick={aoSair}
+            className="rounded-md px-3 py-1 text-sm text-zinc-300 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-green-500"
+          >
+            Sair
+          </button>
+        </div>
       </header>
 
       <main className="mx-auto max-w-2xl">
