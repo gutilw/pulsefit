@@ -71,6 +71,57 @@ async function main() {
         await db.unidade.create({ data: un });
     }
 
+    // Endereço e horário de funcionamento de cada unidade (só se ainda não tiver)
+    const detalhes = [
+      {
+        nome: 'PulseFit Centro',
+        endereco: {
+          logradouro: 'Avenida Paulista',
+          numero: '1500',
+          bairro: 'Bela Vista',
+          cep: '01310200',
+        },
+      },
+      {
+        nome: 'PulseFit Savassi',
+        endereco: {
+          logradouro: 'Rua Pernambuco',
+          numero: '1000',
+          complemento: 'Loja 2',
+          bairro: 'Savassi',
+          cep: '30130151',
+        },
+      },
+      {
+        nome: 'PulseFit Batel',
+        endereco: {
+          logradouro: 'Avenida do Batel',
+          numero: '1868',
+          bairro: 'Batel',
+          cep: '80420090',
+        },
+      },
+    ];
+    for (const d of detalhes) {
+      const unidade = await db.unidade.findFirstOrThrow({
+        where: { nome: d.nome },
+        include: { endereco: true, horarios: true },
+      });
+      if (!unidade.endereco) {
+        await db.endereco.create({ data: { unidadeId: unidade.id, ...d.endereco } });
+      }
+      if (unidade.horarios.length === 0) {
+        await db.horarioFuncionamento.createMany({
+          data: [
+            // segunda a sexta 6h–23h, sábado 8h–18h, domingo 8h–14h
+            ...[1, 2, 3, 4, 5].map((dia) => ({ diaDaSemana: dia, abre: '06:00', fecha: '23:00' })),
+            { diaDaSemana: 6, abre: '08:00', fecha: '18:00' },
+            { diaDaSemana: 7, abre: '08:00', fecha: '14:00' },
+          ].map((h) => ({ ...h, unidadeId: unidade.id })),
+        });
+      }
+    }
+
     // Taxa de matrícula do desafio: R$ 99,90 (reajustes futuros = novas linhas com outra data)
     await db.configValor.upsert({
       where: {

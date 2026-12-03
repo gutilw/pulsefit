@@ -15,16 +15,18 @@ datasource db {
 
 // 👇 Os seus models vão aqui
 model Unidade {
-  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nome             String
   cidade           String
   estado           String
   capacidadeMaxima Int
-  criadoEm         DateTime     @default(now())
-  atualizadoEm     DateTime     @default(now()) @updatedAt
+  criadoEm         DateTime               @default(now())
+  atualizadoEm     DateTime               @default(now()) @updatedAt
   assinaturas      Assinatura[]
   salas            Sala[]
   checkins         Checkin[]
+  endereco         Endereco?
+  horarios         HorarioFuncionamento[]
 }
 
 enum Perfil {
@@ -377,4 +379,37 @@ model InscricaoPush {
   criadoEm  DateTime @default(now())
 
   @@index([usuarioId])
+}
+
+// ===================================================================
+// Endereço e horário das unidades
+// ===================================================================
+
+/// O endereço de uma unidade (cidade e estado ficam na própria Unidade, que já os usa)
+model Endereco {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unidadeId   String  @unique @db.Uuid
+  unidade     Unidade @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  logradouro  String
+  /// Texto, e não número: existe "s/n" e "1500-A"
+  numero      String
+  complemento String?
+  bairro      String
+  /// Só os 8 dígitos, sem traço: "01310100"
+  cep         String  @db.Char(8)
+}
+
+/// Quando a unidade abre e fecha em cada dia da semana (sem linha naquele dia = fechada)
+model HorarioFuncionamento {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unidadeId   String  @db.Uuid
+  unidade     Unidade @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  /// 1 = segunda ... 7 = domingo (o mesmo padrão dos relatórios)
+  diaDaSemana Int
+  /// "06:00" (horário de Brasília)
+  abre        String  @db.Char(5)
+  /// "23:00"
+  fecha       String  @db.Char(5)
+
+  @@unique([unidadeId, diaDaSemana])
 }
