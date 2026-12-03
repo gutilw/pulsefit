@@ -144,7 +144,7 @@ function TelaFichas() {
             type="button"
             onClick={() => abrir({ tipo: 'nova' })}
             disabled={!exercicios.isSuccess}
-            className="justify-self-start rounded-lg bg-green-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+            className="justify-self-start rounded-lg bg-green-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
           >
             + Nova ficha
           </button>

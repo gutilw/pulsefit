@@ -270,6 +270,22 @@ lote misto) e `apps/api/test/fichas.test.ts` (versões e edição simultânea); 
 `fila-offline.test.ts`, `fichas-offline.test.tsx` e `treino.test.tsx` (inclusive concluir sem
 internet).
 
+### Lighthouse
+
+Medido na versão final (`build` + `preview`), celular simulado, tela de login (Lighthouse 12):
+
+| Performance | Acessibilidade | Boas práticas |
+| ----------- | -------------- | ------------- |
+| 98          | 100            | 96            |
+
+- A acessibilidade subiu de 91 para 100 escurecendo o verde dos botões (`green-600` → `green-700`):
+  texto branco precisa de contraste de pelo menos 4,5:1.
+- O que segura "Boas práticas" em 96 é um 401 no console: ao abrir, o app pergunta à API se já
+  existe uma sessão (`POST /auth/refresh`); na tela de login a resposta esperada é "não". É o
+  comportamento correto, então ficou assim.
+- As telas logadas não entram na medição automática (precisam de login); elas usam os mesmos
+  componentes e cores.
+
 ### Notificações push
 
 Web Push com chaves **VAPID** (biblioteca `web-push`). Gere um par com
@@ -306,5 +322,5 @@ desligado (é assim nos testes e no CI) e o resto da API funciona normalmente.
 - [x] M3 — Aulas e reservas
 - [x] M4 — Front-end base
 - [x] M5 — Check-in
-- [ ] M6 — PWA (app instalável e offline)
+- [x] M6 — PWA (app instalável, offline, sincronização e push)
 - [ ] M7 — Relatórios e polimento

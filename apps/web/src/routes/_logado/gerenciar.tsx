@@ -300,7 +300,7 @@ function TelaGerenciar() {
           <button
             type="submit"
             disabled={criar.isPending || (repetir && dias.length === 0)}
-            className="rounded-lg bg-green-600 px-4 py-3 font-semibold text-white hover:bg-green-500 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500"
+            className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500"
           >
             {criar.isPending ? 'Criando...' : repetir ? 'Criar série' : 'Criar aula'}
           </button>

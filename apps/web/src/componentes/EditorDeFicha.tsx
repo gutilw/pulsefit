@@ -267,7 +267,7 @@ export function EditorDeFicha({
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+          className="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
         >
           {salvando ? 'Salvando...' : ficha ? 'Salvar nova versão' : 'Criar ficha'}
         </button>

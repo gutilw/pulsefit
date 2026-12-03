@@ -39,7 +39,7 @@ export function AvisoNovaVersao() {
         <button
           type="button"
           onClick={() => void updateServiceWorker(true)}
-          className="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-500"
+          className="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800"
         >
           Atualizar
         </button>

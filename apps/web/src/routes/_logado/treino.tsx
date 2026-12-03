@@ -75,7 +75,7 @@ function TelaTreino() {
               aria-pressed={f.id === ficha?.id}
               onClick={() => setEscolhida(f.id)}
               className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
-                f.id === ficha?.id ? 'bg-green-600 text-white' : 'bg-zinc-800 text-zinc-300'
+                f.id === ficha?.id ? 'bg-green-700 text-white' : 'bg-zinc-800 text-zinc-300'
               }`}
             >
               {f.nome}
@@ -169,7 +169,7 @@ function FormularioDoTreino({ ficha, usuarioId }: { ficha: Ficha; usuarioId: str
         type="button"
         disabled={feitas === 0 || salvando}
         onClick={() => void concluir()}
-        className="rounded-xl bg-green-600 py-3 text-lg font-bold text-white disabled:bg-zinc-800 disabled:text-zinc-500"
+        className="rounded-xl bg-green-700 py-3 text-lg font-bold text-white disabled:bg-zinc-800 disabled:text-zinc-500"
       >
         {salvando ? 'Salvando...' : `Concluir treino (${feitas} séries)`}
       </button>

@@ -71,7 +71,7 @@ export function ConviteNotificacoes() {
           type="button"
           onClick={() => void ativar()}
           disabled={push.ocupado}
-          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {push.ocupado ? 'Ligando...' : 'Ativar notificações'}
         </button>

@@ -85,7 +85,7 @@ function TelaEntrar() {
           <button
             type="submit"
             disabled={enviando}
-            className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-500 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500"
+            className="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500"
           >
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>
