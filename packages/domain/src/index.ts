@@ -10,3 +10,4 @@ export * from './reserva.ts';
 export * from './faltas.ts';
 export * from './qr.ts';
 export * from './checkin.ts';
+export * from './funcionamento.ts';
