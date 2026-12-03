@@ -26,6 +26,7 @@ const ABAS_DA_RECEPCAO = [
 // Quem sobra aqui é o INSTRUTOR
 const ABAS_DA_EQUIPE = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
+  { para: '/turmas', rotulo: 'Turmas', icone: '👥' },
   { para: '/fichas', rotulo: 'Fichas', icone: '📋' },
 ] as const;
 /**
