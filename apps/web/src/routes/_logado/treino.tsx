@@ -1,5 +1,5 @@
 import type { ExecucaoEntrada, Ficha, ItemFicha } from '@pulsefit/contracts';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { useMinhasFichas } from '../../offline/fichas';
@@ -32,8 +32,12 @@ function TelaTreino() {
 
   return (
     <section className="grid gap-5 p-4">
-      <h1 className="text-2xl font-bold">Treino de hoje</h1>
-
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-2xl font-bold">Treino de hoje</h1>
+        <Link to="/evolucao" className="text-sm text-green-400 underline">
+          📈 Minha evolução
+        </Link>
+      </div>
       {fichas.isPending && (
         <p role="status" className="text-zinc-400">
           Carregando sua ficha...
