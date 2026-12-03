@@ -82,7 +82,7 @@ export class ReservasService {
       }
 
       const posicaoNaFila = await tx.reserva.count({
-        where: { aulaId: aula.id, status: 'ESPERA', criadoEm: { lte: reserva.criadoEm } },
+        where: { aulaId: aula.id, status: 'ESPERA', ordem: { lte: reserva.ordem } },
       });
       return { ...reserva, posicaoNaFila };
     });
@@ -123,7 +123,7 @@ export class ReservasService {
                 where: {
                   aulaId: reserva.aulaId,
                   status: 'ESPERA',
-                  criadoEm: { lte: reserva.criadoEm },
+                  ordem: { lte: reserva.ordem },
                 },
               })
             : null,
@@ -163,7 +163,7 @@ export class ReservasService {
       if (reserva.status === 'CONFIRMADA') {
         const primeiroDaFila = await tx.reserva.findFirst({
           where: { aulaId: aula.id, status: 'ESPERA' },
-          orderBy: { criadoEm: 'asc' },
+          orderBy: { ordem: 'asc' },
         });
         if (primeiroDaFila) {
           await tx.reserva.update({
