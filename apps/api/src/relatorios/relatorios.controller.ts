@@ -26,4 +26,18 @@ export class RelatoriosController {
   modalidades(@Query(new ZodValidationPipe(periodoQuerySchema)) filtro: PeriodoQuery) {
     return this.relatorios.modalidades(filtro);
   }
+
+  // GET /relatorios/ocupacao?dias=30 → ocupação média por modalidade e por instrutor
+  @Perfis('ADMIN')
+  @Get('ocupacao')
+  ocupacao(@Query(new ZodValidationPipe(periodoQuerySchema)) filtro: PeriodoQuery) {
+    return this.relatorios.ocupacao(filtro);
+  }
+
+  // GET /relatorios/inadimplencia → valor em aberto e % de alunos suspensos
+  @Perfis('ADMIN')
+  @Get('inadimplencia')
+  inadimplencia() {
+    return this.relatorios.inadimplencia();
+  }
 }
