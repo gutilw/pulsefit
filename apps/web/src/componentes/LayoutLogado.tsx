@@ -21,6 +21,7 @@ const ABAS_DO_ADMIN = [
 const ABAS_DA_RECEPCAO = [
   { para: '/recepcao', rotulo: 'Recepção', icone: '🚪' },
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
+  { para: '/novo-aluno', rotulo: 'Novo aluno', icone: '➕' },
 ] as const;
 
 // Quem sobra aqui é o INSTRUTOR
