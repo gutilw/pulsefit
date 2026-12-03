@@ -301,6 +301,14 @@ erDiagram
   15 min), contando para o bloqueio.
 - Quem é promovido da fila recebe uma notificação push ("Saiu sua vaga!"), veja [Notificações push](#notificações-push).
 
+### Unidades
+
+- Endereço numa tabela própria (`Endereco`, um para um com a unidade). Cidade e estado ficam na
+  própria `Unidade`, onde já eram usados em todo o sistema, em vez de duplicar.
+- Horário de funcionamento: uma linha por dia da semana (`HorarioFuncionamento`); dia sem linha =
+  fechada. O banco confere CEP com 8 dígitos, dia de 1 a 7 e "abre antes de fechar". A tela
+  "Nossas unidades" mostra "Aberta agora" pelo relógio de Brasília (`estaAberta`, no `domain`).
+
 ### Check-in
 
 - **QR dinâmico com TOTP** (RFC 6238, HMAC-SHA1, 6 dígitos, janela de 30 s), o mesmo esquema dos
