@@ -257,6 +257,12 @@ erDiagram
 - As mensalidades vencem no mesmo dia do mês da contratação. Se o mês não tiver esse dia
   (ex.: 31), vence no último dia do mês. A conta parte sempre do início, então o dia 31 volta
   a valer nos meses que têm 31.
+- **Geração das mensalidades**: todas são criadas de uma vez, na contratação, para a duração
+  inteira do plano (1, 6 ou 12), já com o vencimento de cada mês. Assim o aluno vê o
+  cronograma completo e a taxa de matrícula fica presa ao valor do dia. Os robôs diários cuidam
+  do resto: suspensão por atraso (3h) e lembrete de vencimento (9h).
+- **Reajuste da taxa de matrícula**: pela aba Cadastros (`POST /financeiro/valores`), sempre de
+  hoje em diante e numa linha nova; nada do passado muda.
 
 ### Assinaturas
 
@@ -338,12 +344,12 @@ erDiagram
 
 Um só app para os quatro perfis. Depois do login, as abas mudam conforme o perfil:
 
-| Perfil    | Telas                                                                                                             |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| Aluno     | Aulas, Reservas, Treino (ficha de hoje, funciona offline; "Minha evolução" com o gráfico de carga), Meu QR, Plano |
-| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas                                                    |
-| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente), Relatórios                                           |
-| Instrutor | Aulas, Fichas (montar e editar a ficha de treino de cada aluno)                                                   |
+| Perfil    | Telas                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Aluno     | Aulas, Reservas, Treino (ficha de hoje, funciona offline; "Minha evolução" com o gráfico de carga), Meu QR, Plano      |
+| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas, Novo aluno (cadastro no balcão)                        |
+| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente), Relatórios, Cadastros (unidade, plano, taxa de matrícula) |
+| Instrutor | Aulas, Turmas (as aulas dele e os alunos inscritos, com a fila), Fichas (montar e editar a ficha de cada aluno)        |
 
 Para testar a recepção num computador só: aluno numa janela normal e recepção numa janela anônima
 (sessões separadas). Como a webcam não lê a própria tela, o "Meu QR" tem um botão "Copiar código"
@@ -531,4 +537,4 @@ trabalho, com Postgres e Redis de verdade.
 - [x] M4 — Front-end base
 - [x] M5 — Check-in
 - [x] M6 — PWA (app instalável, offline, sincronização e push)
-- [ ] M7 — Relatórios e polimento
+- [x] M7 — Relatórios e polimento (Swagger, E2E, Docker, turmas, cadastros, unidades)
