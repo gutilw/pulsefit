@@ -11,3 +11,4 @@ export * from './treinos.ts';
 export * from './push.ts';
 export * from './relatorios.ts';
 export * from './turmas.ts';
+export * from './valores.ts';

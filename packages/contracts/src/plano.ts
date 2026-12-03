@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** Dados para cadastrar um plano (POST /planos). Valores em CENTAVOS: R$ 99,90 = 9990. */
 export const criarPlanoSchema = z.object({
   nome: z.string().trim().min(3, 'O nome precisa ter pelo menos 3 letras'),
+  /// Texto livre para o aluno entender o plano (opcional)
+  descricao: z.string().trim().min(1).max(500).nullable().default(null),
   valorMensalCentavos: z
     .number()
     .int('Use centavos inteiros: R$ 99,90 = 9990')

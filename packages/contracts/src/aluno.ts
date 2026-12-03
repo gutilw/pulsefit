@@ -29,6 +29,8 @@ export const criarAlunoSchema = z.object({
     .string()
     .transform(somenteDigitos)
     .refine((t) => t.length === 10 || t.length === 11, 'Telefone com DDD: 10 ou 11 números'),
+  /** Link da foto do aluno (opcional) */
+  fotoUrl: z.url('Link da foto inválido').nullable().default(null),
 });
 
 export type CriarAluno = z.infer<typeof criarAlunoSchema>;
@@ -40,6 +42,7 @@ export const alunoSchema = z.object({
   cpf: z.string().length(11),
   nascimento: z.iso.datetime(),
   telefone: z.string(),
+  fotoUrl: z.string().nullable(),
   usuario: usuarioPublicoSchema,
   criadoEm: z.iso.datetime(),
   atualizadoEm: z.iso.datetime(),
