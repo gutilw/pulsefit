@@ -24,6 +24,7 @@ import { ExecucoesModule } from './execucoes/execucoes.module';
 import { PushModule } from './push/push.module';
 import { LembretesModule } from './lembretes/lembretes.module';
 import { RelatoriosModule } from './relatorios/relatorios.module';
+import { TurmasModule } from './turmas/turmas.module';
 /**
  * Módulo raiz: é aqui que cada "pedaço" da API (health, alunos, aulas...)
  * é registrado.
@@ -53,6 +54,7 @@ import { RelatoriosModule } from './relatorios/relatorios.module';
     PushModule,
     LembretesModule,
     RelatoriosModule,
+    TurmasModule,
     JobsModule.register(),
   ],
   controllers: [HealthController],
