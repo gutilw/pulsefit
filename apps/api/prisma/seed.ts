@@ -6,6 +6,7 @@ import '../src/env';
 import { hojeEmBrasilia, somarDias } from '@pulsefit/domain';
 import { conferirSenha, gerarHashSenha } from '../src/auth/senha';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { semearHistorico } from './seed-historico';
 
 const SENHA_PADRAO = 'pulsefit123';
 
@@ -252,6 +253,9 @@ async function main() {
         },
       });
     }
+
+    // Semanas de histórico para os relatórios e gráficos (só na primeira vez)
+    await semearHistorico(db, await gerarHashSenha(SENHA_PADRAO));
 
     console.log('🌱 Seed pronto!');
     console.log(`   ${await db.usuario.count()} usuários (senha de todos: ${SENHA_PADRAO})`);
