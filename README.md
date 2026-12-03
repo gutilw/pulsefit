@@ -13,8 +13,11 @@ Projeto de estudo full stack em TypeScript.
 | App (`apps/web`)            | React, Vite, Tailwind CSS, TanStack Query, TanStack Router    |
 | Compartilhado (`packages/`) | `contracts` (schemas Zod), `domain` (regras de negócio puras) |
 | Filas e jobs                | BullMQ + Redis                                                |
+| PWA                         | vite-plugin-pwa (Workbox), IndexedDB (Dexie), Web Push        |
+| Documentação da API         | OpenAPI / Swagger, gerado dos contratos Zod                   |
 | Testes                      | Vitest, Testing Library, Supertest, Testcontainers            |
-| Infra local                 | Docker Compose                                                |
+| Teste E2E                   | Playwright (Chromium, tela de celular)                        |
+| Infra                       | Docker Compose (Postgres, Redis, API e app com Nginx)         |
 
 ## Estrutura
 
@@ -22,6 +25,7 @@ Projeto de estudo full stack em TypeScript.
 apps/
   api/          servidor (NestJS)
   web/          app (React + Vite)
+  e2e/          teste de ponta a ponta (Playwright)
 packages/
   contracts/    formato dos dados trocados entre API e app
   domain/       regras de negócio, sem banco nem rede
@@ -29,43 +33,205 @@ packages/
 
 ## Como rodar
 
+### Tudo no Docker (um comando)
+
+Pré-requisito: Docker Desktop.
+
+```bash
+docker compose up
+```
+
+| Endereço                   | O quê                              |
+| -------------------------- | ---------------------------------- |
+| http://localhost:8080      | O app (servido pelo Nginx)         |
+| http://localhost:3000/docs | Documentação da API (Swagger)      |
+| `localhost:5432` / `6379`  | Postgres e Redis, para ferramentas |
+
+Ao ligar, a API aplica as migrations e cria os dados de exemplo sozinha. Para as notificações
+push funcionarem, crie um `.env` (copie o `.env.example`) com as chaves VAPID.
+
+### Para programar
+
 Pré-requisitos: Node 26, pnpm, Docker Desktop.
 
 ```bash
 pnpm install
 cp .env.example .env
-pnpm infra:up     # liga Postgres e Redis
+pnpm infra:up     # liga só Postgres e Redis
+pnpm db:migrate   # cria as tabelas
+pnpm db:seed      # dados de exemplo (inclui semanas de histórico para os relatórios)
 pnpm dev          # liga a API (porta 3000) e o app (porta 5173)
 ```
 
 Abra http://localhost:5173.
 
-Para ter dados de exemplo, rode `pnpm db:migrate` e depois `pnpm db:seed`.
-
 ### Usuários de teste (seed)
 
 Senha de todos: `pulsefit123`
 
-| Perfil    | E-mail                   |
-| --------- | ------------------------ |
-| Admin     | `admin@pulsefit.dev`     |
-| Recepção  | `recepcao@pulsefit.dev`  |
-| Instrutor | `instrutor@pulsefit.dev` |
-| Aluno     | `aluno@pulsefit.dev`     |
+| Perfil    | E-mail                                                                |
+| --------- | --------------------------------------------------------------------- |
+| Admin     | `admin@pulsefit.dev`                                                  |
+| Recepção  | `recepcao@pulsefit.dev`                                               |
+| Instrutor | `instrutor@pulsefit.dev`, `instrutor2@pulsefit.dev`                   |
+| Aluno     | `aluno@pulsefit.dev` (com ficha de treino e histórico de treinos)     |
+| Alunos    | `historico01@pulsefit.dev` a `historico20@` (01 a 03 estão suspensos) |
 
 ## Comandos
 
-| Comando                             | O que faz                       |
-| ----------------------------------- | ------------------------------- |
-| `pnpm dev`                          | Liga API e app                  |
-| `pnpm dev:api` / `pnpm dev:web`     | Liga só um deles                |
-| `pnpm test`                         | Roda todos os testes            |
-| `pnpm typecheck`                    | Checa os tipos do TypeScript    |
-| `pnpm format`                       | Formata o código                |
-| `pnpm infra:up` / `pnpm infra:down` | Liga / desliga Postgres e Redis |
-| `pnpm db:migrate`                   | Aplica as migrations no banco   |
-| `pnpm db:seed`                      | Cria os dados de exemplo        |
-| `pnpm db:studio`                    | Abre o Prisma Studio            |
+| Comando                             | O que faz                                                        |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                          | Liga API e app                                                   |
+| `pnpm dev:api` / `pnpm dev:web`     | Liga só um deles                                                 |
+| `pnpm test`                         | Roda todos os testes                                             |
+| `pnpm e2e`                          | Teste E2E (sobe banco, API e app próprios, nas portas 3100/5199) |
+| `pnpm e2e:ver`                      | O mesmo, assistindo pela interface do Playwright                 |
+| `pnpm typecheck`                    | Checa os tipos do TypeScript                                     |
+| `pnpm format`                       | Formata o código                                                 |
+| `pnpm infra:up` / `pnpm infra:down` | Liga / desliga Postgres e Redis                                  |
+| `pnpm db:migrate`                   | Aplica as migrations no banco                                    |
+| `pnpm db:seed`                      | Cria os dados de exemplo                                         |
+| `pnpm db:studio`                    | Abre o Prisma Studio                                             |
+
+## Documentação da API
+
+Com a API ligada, abra **http://localhost:3000/docs** (o JSON OpenAPI fica em `/docs-json`).
+Cada rota mostra quem pode usá-la (perfis), o corpo e os filtros. Esses dados são lidos
+automaticamente dos mesmos contratos Zod que a API usa para validar, então a documentação não
+fica desatualizada. Para testar: `POST /auth/login`, copie o `accessToken` e cole em
+**Authorize**.
+
+## Modelo de dados
+
+Diagrama ER (o GitHub desenha a partir do texto). Os tipos e as regras completas estão em
+`apps/api/prisma/schema.prisma`; as regras que o Prisma não expressa (sem conflito de sala e de
+instrutor, um check-in aberto por aluno, CHECKs de valores) estão escritas à mão nas migrations.
+
+```mermaid
+erDiagram
+    Usuario ||--o| Aluno : "é"
+    Usuario ||--o| Instrutor : "é"
+    Usuario ||--o{ Sessao : "tem"
+    Usuario ||--o{ InscricaoPush : "recebe push em"
+
+    Plano ||--o{ Assinatura : ""
+    Aluno ||--o{ Assinatura : "contrata"
+    Unidade ||--o{ Assinatura : "de origem"
+    Assinatura ||--o{ Mensalidade : "gera"
+
+    Unidade ||--o{ Sala : "tem"
+    Modalidade }o--o{ Instrutor : "pode dar"
+    Modalidade ||--o{ Aula : ""
+    Instrutor ||--o{ Aula : "dá"
+    Sala ||--o{ Aula : "acontece em"
+    Aula ||--o{ Reserva : ""
+    Aluno ||--o{ Reserva : "faz"
+
+    Aluno ||--o{ Checkin : "entra"
+    Unidade ||--o{ Checkin : ""
+
+    Aluno ||--o{ FichaTreino : "treina com"
+    Instrutor ||--o{ FichaTreino : "monta"
+    FichaTreino ||--|{ FichaVersao : "versões (imutáveis)"
+    FichaVersao ||--|{ ItemFicha : "exercícios"
+    Exercicio ||--o{ ItemFicha : ""
+    Aluno ||--o{ ExecucaoTreino : "registra"
+    FichaVersao ||--o{ ExecucaoTreino : "feito na versão"
+    ExecucaoTreino ||--|{ SerieExecutada : "séries"
+    ItemFicha ||--o{ SerieExecutada : ""
+
+    Usuario {
+        uuid id PK
+        string email UK
+        enum perfil "ADMIN, RECEPCAO, INSTRUTOR, ALUNO"
+    }
+    Aluno {
+        uuid id PK
+        uuid usuarioId FK
+        string cpf UK
+        date nascimento
+        datetime bloqueadoAte "3 faltas em 30 dias"
+        string segredoQr "TOTP do QR"
+    }
+    Plano {
+        uuid id PK
+        int valorMensalCentavos
+        int duracaoMeses "1, 6 ou 12"
+        int limiteAulasSemana "vazio = ilimitado"
+        bool acessoTodasUnidades
+    }
+    Assinatura {
+        uuid id PK
+        enum status "PENDENTE, ATIVA, SUSPENSA, CANCELADA"
+        enum formaPagamento "PIX, BOLETO, CARTAO"
+        date inicio
+        date fim
+    }
+    Mensalidade {
+        uuid id PK
+        date vencimento
+        int valorOriginalCentavos
+        enum status "ABERTA, PAGA, CANCELADA"
+        int valorPagoCentavos
+    }
+    ConfigValor {
+        string chave "ex.: TAXA_MATRICULA"
+        int valorCentavos
+        date vigenteDesde
+    }
+    Unidade {
+        uuid id PK
+        string nome
+        int capacidadeMaxima
+    }
+    Aula {
+        uuid id PK
+        timestamptz inicio
+        timestamptz fim
+        int vagas
+        int vagasOcupadas
+        uuid serieId "aulas recorrentes"
+    }
+    Reserva {
+        uuid id PK
+        enum status "CONFIRMADA, ESPERA, CANCELADA, PRESENTE, FALTA"
+        timestamptz criadoEm "ordem da fila"
+    }
+    Checkin {
+        uuid id PK
+        timestamptz entrada
+        timestamptz saida
+        bool saidaAutomatica
+    }
+    FichaVersao {
+        uuid id PK
+        int numero UK "por ficha"
+        date validaAte
+    }
+    ItemFicha {
+        uuid id PK
+        int ordem
+        int series
+        int repeticoes
+        float cargaKg
+        int descansoSegundos
+    }
+    ExecucaoTreino {
+        uuid id PK
+        uuid clientId UK "criado no celular"
+        timestamptz feitoEm
+        timestamptz recebidoEm
+    }
+    SerieExecutada {
+        int numero
+        int repeticoes
+        float cargaKg
+    }
+    InscricaoPush {
+        uuid id PK
+        string endpoint UK "um por aparelho"
+    }
+```
 
 ## Decisões de negócio
 
@@ -164,12 +330,12 @@ Senha de todos: `pulsefit123`
 
 Um só app para os quatro perfis. Depois do login, as abas mudam conforme o perfil:
 
-| Perfil    | Telas                                                                    |
-| --------- | ------------------------------------------------------------------------ |
-| Aluno     | Aulas, Reservas, Treino (ficha de hoje, funciona offline), Meu QR, Plano |
-| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas           |
-| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente)              |
-| Instrutor | Aulas, Fichas (montar e editar a ficha de treino de cada aluno)          |
+| Perfil    | Telas                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| Aluno     | Aulas, Reservas, Treino (ficha de hoje, funciona offline; "Minha evolução" com o gráfico de carga), Meu QR, Plano |
+| Recepção  | Recepção (check-in pela câmera, lotação ao vivo, saída), Aulas                                                    |
+| Admin     | Aulas, Recepção, Gerenciar (criar aula ou série recorrente), Relatórios                                           |
+| Instrutor | Aulas, Fichas (montar e editar a ficha de treino de cada aluno)                                                   |
 
 Para testar a recepção num computador só: aluno numa janela normal e recepção numa janela anônima
 (sessões separadas). Como a webcam não lê a própria tela, o "Meu QR" tem um botão "Copiar código"
@@ -313,6 +479,40 @@ desligado (é assim nos testes e no CI) e o resto da API funciona normalmente.
   só uma consegue carimbar e enviar.
 - No celular, o Service Worker mostra a notificação mesmo com o app fechado; tocar nela abre o app
   na tela do aviso. `POST /push/teste` manda uma notificação de teste para a própria pessoa.
+
+## Relatórios
+
+Tela **Relatórios** do admin e **Minha evolução** do aluno. As contas são feitas pelo banco
+(`GROUP BY`, `count`, `avg`, `DISTINCT ON`, em SQL escrito à mão com `$queryRaw`), não trazendo
+milhares de linhas para o servidor. Datas e horas sempre no calendário de Brasília
+(`AT TIME ZONE 'America/Sao_Paulo'`): um check-in às 23h30 de segunda conta na segunda.
+
+| Relatório                   | Rota                             | Como é calculado                                                                                             |
+| --------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Horários de pico (heatmap)  | `GET /relatorios/picos`          | Check-ins por dia da semana × hora, de uma unidade, nas últimas N semanas                                    |
+| Modalidades mais procuradas | `GET /relatorios/modalidades`    | Reservas (com vaga ou na fila, sem canceladas) das aulas do período                                          |
+| Ocupação das aulas          | `GET /relatorios/ocupacao`       | Média de (vagas ocupadas ÷ vagas) das aulas que já aconteceram, por modalidade e por instrutor               |
+| Inadimplência               | `GET /relatorios/inadimplencia`  | Soma das mensalidades em aberto já vencidas; % de alunos suspensos entre os com assinatura ativa ou suspensa |
+| Evolução de carga           | `GET /relatorios/evolucao-carga` | Maior carga de cada dia de treino num exercício, juntando todas as versões da ficha                          |
+
+- O aluno só vê a própria evolução: mesmo que mande o `alunoId` de outra pessoa, a API usa o dele.
+- Os gráficos (mapa de calor, barras e linha) são componentes próprios em SVG/HTML, sem
+  biblioteca de gráficos, e cada um tem uma tabela com os mesmos números para leitores de tela.
+- O seed cria semanas de histórico (check-ins, aulas passadas com fila, treinos) para os
+  relatórios terem o que mostrar.
+
+## Testes
+
+| Onde                 | Ferramentas                                  | O que cobre                                                                                         |
+| -------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `packages/domain`    | Vitest                                       | Regras puras: mensalidade (descontos, multa, juros, arredondamento), recorrência, faltas, QR...     |
+| `packages/contracts` | Vitest                                       | Validação dos dados de entrada                                                                      |
+| `apps/api`           | Vitest, Supertest, Testcontainers (Postgres) | Cada rota com o banco de verdade: concorrência na última vaga, fila, sync offline, push, relatórios |
+| `apps/web`           | Vitest, Testing Library                      | Telas com a API simulada, fila offline (IndexedDB), gráficos                                        |
+| `apps/e2e`           | Playwright                                   | Login → reservar aula → gerar QR, num navegador de verdade com API e banco reais                    |
+
+O CI (GitHub Actions) roda formatação, tipos e todos os testes a cada push, e o E2E num segundo
+trabalho, com Postgres e Redis de verdade.
 
 ## Roteiro
 
