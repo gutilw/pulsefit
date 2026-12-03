@@ -1,3 +1,5 @@
+# `docker compose up` → sobe TUDO: banco, Redis, API (porta 3000) e o app (porta 8080)
+# `pnpm infra:up`     → sobe só banco e Redis (para programar com `pnpm dev`)
 services:
   postgres:
     image: postgres:18-alpine
@@ -28,6 +30,45 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: pulsefit-api
+    environment:
+      # Dentro do Docker, cada serviço é encontrado pelo nome (postgres, redis...)
+      DATABASE_URL: postgresql://pulsefit:pulsefit@postgres:5432/pulsefit?schema=public
+      REDIS_URL: redis://redis:6379
+      # Os valores abaixo vêm do .env da raiz, se existir (senão, o padrão depois do ":-")
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:contato@pulsefit.dev}
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/health || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: pulsefit-web
+    ports:
+      - '8080:80'
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   postgres-data:

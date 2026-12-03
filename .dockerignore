@@ -1,0 +1,13 @@
+# O que NÃO vai para dentro das imagens Docker
+**/node_modules
+**/dist
+**/.vite
+**/test-results
+**/playwright-report
+**/src/generated
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
