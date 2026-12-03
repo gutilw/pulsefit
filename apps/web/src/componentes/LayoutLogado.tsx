@@ -15,6 +15,7 @@ const ABAS_DO_ADMIN = [
   { para: '/aulas', rotulo: 'Aulas', icone: '📅' },
   { para: '/recepcao', rotulo: 'Recepção', icone: '🚪' },
   { para: '/gerenciar', rotulo: 'Gerenciar', icone: '🛠️' },
+  { para: '/relatorios', rotulo: 'Relatórios', icone: '📊' },
 ] as const;
 
 const ABAS_DA_RECEPCAO = [

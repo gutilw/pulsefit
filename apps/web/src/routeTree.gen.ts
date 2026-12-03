@@ -18,6 +18,7 @@ import { Route as LogadoGerenciarRouteImport } from './routes/_logado/gerenciar'
 import { Route as LogadoMeuQrRouteImport } from './routes/_logado/meu-qr'
 import { Route as LogadoPlanoRouteImport } from './routes/_logado/plano'
 import { Route as LogadoRecepcaoRouteImport } from './routes/_logado/recepcao'
+import { Route as LogadoRelatoriosRouteImport } from './routes/_logado/relatorios'
 import { Route as LogadoReservasRouteImport } from './routes/_logado/reservas'
 import { Route as LogadoTreinoRouteImport } from './routes/_logado/treino'
 
@@ -65,6 +66,11 @@ const LogadoRecepcaoRoute = LogadoRecepcaoRouteImport.update({
   path: '/recepcao',
   getParentRoute: () => LogadoRoute,
 } as any)
+const LogadoRelatoriosRoute = LogadoRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => LogadoRoute,
+} as any)
 const LogadoReservasRoute = LogadoReservasRouteImport.update({
   id: '/reservas',
   path: '/reservas',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/meu-qr': typeof LogadoMeuQrRoute
   '/plano': typeof LogadoPlanoRoute
   '/recepcao': typeof LogadoRecepcaoRoute
+  '/relatorios': typeof LogadoRelatoriosRoute
   '/reservas': typeof LogadoReservasRoute
   '/treino': typeof LogadoTreinoRoute
 }
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/meu-qr': typeof LogadoMeuQrRoute
   '/plano': typeof LogadoPlanoRoute
   '/recepcao': typeof LogadoRecepcaoRoute
+  '/relatorios': typeof LogadoRelatoriosRoute
   '/reservas': typeof LogadoReservasRoute
   '/treino': typeof LogadoTreinoRoute
 }
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/_logado/meu-qr': typeof LogadoMeuQrRoute
   '/_logado/plano': typeof LogadoPlanoRoute
   '/_logado/recepcao': typeof LogadoRecepcaoRoute
+  '/_logado/relatorios': typeof LogadoRelatoriosRoute
   '/_logado/reservas': typeof LogadoReservasRoute
   '/_logado/treino': typeof LogadoTreinoRoute
 }
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/meu-qr'
     | '/plano'
     | '/recepcao'
+    | '/relatorios'
     | '/reservas'
     | '/treino'
   fileRoutesByTo: FileRoutesByTo
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/meu-qr'
     | '/plano'
     | '/recepcao'
+    | '/relatorios'
     | '/reservas'
     | '/treino'
   id:
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/_logado/meu-qr'
     | '/_logado/plano'
     | '/_logado/recepcao'
+    | '/_logado/relatorios'
     | '/_logado/reservas'
     | '/_logado/treino'
   fileRoutesById: FileRoutesById
@@ -225,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogadoRecepcaoRouteImport
       parentRoute: typeof LogadoRoute
     }
+    '/_logado/relatorios': {
+      id: '/_logado/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof LogadoRelatoriosRouteImport
+      parentRoute: typeof LogadoRoute
+    }
     '/_logado/reservas': {
       id: '/_logado/reservas'
       path: '/reservas'
@@ -249,6 +268,7 @@ interface LogadoRouteChildren {
   LogadoMeuQrRoute: typeof LogadoMeuQrRoute
   LogadoPlanoRoute: typeof LogadoPlanoRoute
   LogadoRecepcaoRoute: typeof LogadoRecepcaoRoute
+  LogadoRelatoriosRoute: typeof LogadoRelatoriosRoute
   LogadoReservasRoute: typeof LogadoReservasRoute
   LogadoTreinoRoute: typeof LogadoTreinoRoute
 }
@@ -260,6 +280,7 @@ const LogadoRouteChildren: LogadoRouteChildren = {
   LogadoMeuQrRoute: LogadoMeuQrRoute,
   LogadoPlanoRoute: LogadoPlanoRoute,
   LogadoRecepcaoRoute: LogadoRecepcaoRoute,
+  LogadoRelatoriosRoute: LogadoRelatoriosRoute,
   LogadoReservasRoute: LogadoReservasRoute,
   LogadoTreinoRoute: LogadoTreinoRoute,
 }
