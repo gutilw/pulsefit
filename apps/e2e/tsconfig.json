@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  // preparar-banco.ts fica de fora: ele usa código da API (decorators do Nest) e roda pelo tsx
+  "include": ["testes", "playwright.config.ts"]
+}

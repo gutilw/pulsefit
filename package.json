@@ -20,7 +20,9 @@
     "db:studio": "pnpm --filter @pulsefit/api db:studio",
     "db:seed": "pnpm --filter @pulsefit/api db:seed",
     "db:format": "pnpm --filter @pulsefit/api db:format",
-    "db:reset": "pnpm --filter @pulsefit/api db:reset"
+    "db:reset": "pnpm --filter @pulsefit/api db:reset",
+    "e2e": "pnpm --filter @pulsefit/e2e e2e",
+    "e2e:ver": "pnpm --filter @pulsefit/e2e e2e:ver"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

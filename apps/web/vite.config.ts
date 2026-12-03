@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
+// Onde está a API (o teste E2E sobe uma API própria em outra porta)
+const API_URL = process.env.API_URL ?? 'http://localhost:3000';
+
 export default defineConfig({
   plugins: [
     // Lê a pasta src/routes e gera o mapa das telas (src/routeTree.gen.ts)
@@ -68,7 +71,7 @@ export default defineConfig({
     // Ex.: /api/health  →  http://localhost:3000/health
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: API_URL,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
@@ -78,7 +81,7 @@ export default defineConfig({
     port: 4173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: API_URL,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
