@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LogadoRouteImport } from './routes/_logado'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as LogadoAulasRouteImport } from './routes/_logado/aulas'
+import { Route as LogadoCadastrosRouteImport } from './routes/_logado/cadastros'
 import { Route as LogadoEvolucaoRouteImport } from './routes/_logado/evolucao'
 import { Route as LogadoFichasRouteImport } from './routes/_logado/fichas'
 import { Route as LogadoGerenciarRouteImport } from './routes/_logado/gerenciar'
@@ -43,6 +44,11 @@ const EntrarRoute = EntrarRouteImport.update({
 const LogadoAulasRoute = LogadoAulasRouteImport.update({
   id: '/aulas',
   path: '/aulas',
+  getParentRoute: () => LogadoRoute,
+} as any)
+const LogadoCadastrosRoute = LogadoCadastrosRouteImport.update({
+  id: '/cadastros',
+  path: '/cadastros',
   getParentRoute: () => LogadoRoute,
 } as any)
 const LogadoEvolucaoRoute = LogadoEvolucaoRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/aulas': typeof LogadoAulasRoute
+  '/cadastros': typeof LogadoCadastrosRoute
   '/evolucao': typeof LogadoEvolucaoRoute
   '/fichas': typeof LogadoFichasRoute
   '/gerenciar': typeof LogadoGerenciarRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/aulas': typeof LogadoAulasRoute
+  '/cadastros': typeof LogadoCadastrosRoute
   '/evolucao': typeof LogadoEvolucaoRoute
   '/fichas': typeof LogadoFichasRoute
   '/gerenciar': typeof LogadoGerenciarRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/_logado': typeof LogadoRouteWithChildren
   '/entrar': typeof EntrarRoute
   '/_logado/aulas': typeof LogadoAulasRoute
+  '/_logado/cadastros': typeof LogadoCadastrosRoute
   '/_logado/evolucao': typeof LogadoEvolucaoRoute
   '/_logado/fichas': typeof LogadoFichasRoute
   '/_logado/gerenciar': typeof LogadoGerenciarRoute
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/'
     | '/entrar'
     | '/aulas'
+    | '/cadastros'
     | '/evolucao'
     | '/fichas'
     | '/gerenciar'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/entrar'
     | '/aulas'
+    | '/cadastros'
     | '/evolucao'
     | '/fichas'
     | '/gerenciar'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/_logado'
     | '/entrar'
     | '/_logado/aulas'
+    | '/_logado/cadastros'
     | '/_logado/evolucao'
     | '/_logado/fichas'
     | '/_logado/gerenciar'
@@ -248,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/aulas'
       fullPath: '/aulas'
       preLoaderRoute: typeof LogadoAulasRouteImport
+      parentRoute: typeof LogadoRoute
+    }
+    '/_logado/cadastros': {
+      id: '/_logado/cadastros'
+      path: '/cadastros'
+      fullPath: '/cadastros'
+      preLoaderRoute: typeof LogadoCadastrosRouteImport
       parentRoute: typeof LogadoRoute
     }
     '/_logado/evolucao': {
@@ -339,6 +358,7 @@ declare module '@tanstack/react-router' {
 
 interface LogadoRouteChildren {
   LogadoAulasRoute: typeof LogadoAulasRoute
+  LogadoCadastrosRoute: typeof LogadoCadastrosRoute
   LogadoEvolucaoRoute: typeof LogadoEvolucaoRoute
   LogadoFichasRoute: typeof LogadoFichasRoute
   LogadoGerenciarRoute: typeof LogadoGerenciarRoute
@@ -355,6 +375,7 @@ interface LogadoRouteChildren {
 
 const LogadoRouteChildren: LogadoRouteChildren = {
   LogadoAulasRoute: LogadoAulasRoute,
+  LogadoCadastrosRoute: LogadoCadastrosRoute,
   LogadoEvolucaoRoute: LogadoEvolucaoRoute,
   LogadoFichasRoute: LogadoFichasRoute,
   LogadoGerenciarRoute: LogadoGerenciarRoute,
