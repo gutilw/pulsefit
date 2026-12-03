@@ -10,3 +10,4 @@ allowBuilds:
   protobufjs: false
   ssh2: false
   msgpackr-extract: false
+  '@scarf/scarf': false # telemetria do Swagger UI: não deixamos rodar

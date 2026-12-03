@@ -8,7 +8,8 @@ import { z, type ZodType } from 'zod';
  * Uso: @Body(new ZodValidationPipe(algumSchema)) dados: AlgumTipo
  */
 export class ZodValidationPipe<T> implements PipeTransform<unknown, T> {
-  constructor(private readonly schema: ZodType<T>) {}
+  // público (readonly): a documentação Swagger lê este contrato para descrever a rota
+  constructor(readonly schema: ZodType<T>) {}
 
   transform(valor: unknown): T {
     const resultado = this.schema.safeParse(valor);
