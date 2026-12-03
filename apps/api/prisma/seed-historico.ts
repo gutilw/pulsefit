@@ -58,8 +58,8 @@ function movimentoEsperado(dia: string, hora: number) {
 }
 
 export async function semearHistorico(db: PrismaService, senhaHash: string) {
-  if (await db.usuario.findUnique({ where: { email: 'historico01@pulsefit.dev' } })) return;
-
+  // Cada parte confere se já foi feita: dá para rodar de novo sem duplicar, e uma parte que
+  // falhou numa rodada anterior é completada na próxima.
   const sorte = sorteador(42);
   const hoje = hojeEmBrasilia();
   const centro = await db.unidade.findFirstOrThrow({ where: { nome: 'PulseFit Centro' } });
@@ -75,19 +75,27 @@ export async function semearHistorico(db: PrismaService, senhaHash: string) {
 
   // ── Mais um instrutor, para o relatório de ocupação comparar dois ──
   const exemplo = await db.instrutor.findFirstOrThrow({ where: { nome: 'Instrutor de Exemplo' } });
-  const bruno = await db.instrutor.create({
-    data: {
-      nome: 'Bruno Costa',
-      cpf: '98765432100',
-      cref: '000002-G/SP',
-      usuario: { create: { email: 'instrutor2@pulsefit.dev', senhaHash, perfil: 'INSTRUTOR' } },
-      modalidades: { connect: [{ id: spinning }, { id: funcional }] },
-    },
-  });
+  const bruno =
+    (await db.instrutor.findFirst({ where: { usuario: { email: 'instrutor2@pulsefit.dev' } } })) ??
+    (await db.instrutor.create({
+      data: {
+        nome: 'Bruno Costa',
+        cpf: '98765432100',
+        cref: '000002-G/SP',
+        usuario: { create: { email: 'instrutor2@pulsefit.dev', senhaHash, perfil: 'INSTRUTOR' } },
+        modalidades: { connect: [{ id: spinning }, { id: funcional }] },
+      },
+    }));
 
-  // ── 20 alunos com assinatura (3 suspensos por falta de pagamento) ──
-  const alunos: string[] = [];
-  for (let i = 1; i <= QUANTOS_ALUNOS; i++) {
+  // ── 20 alunos com assinatura (3 suspensos por falta de pagamento) + 8 semanas de check-ins ──
+  const jaExistem = await db.aluno.findMany({
+    where: { usuario: { email: { startsWith: 'historico' } } },
+    orderBy: { cpf: 'asc' },
+    select: { id: true },
+  });
+  const alunos: string[] = jaExistem.map((a) => a.id);
+  const criarAlunos = alunos.length === 0;
+  for (let i = 1; criarAlunos && i <= QUANTOS_ALUNOS; i++) {
     const n = String(i).padStart(2, '0');
     const suspenso = i <= 3;
     const aluno = await db.aluno.create({
@@ -129,7 +137,7 @@ export async function semearHistorico(db: PrismaService, senhaHash: string) {
 
   // ── Check-ins das últimas 8 semanas na unidade Centro (picos de manhã e à noite) ──
   const checkins = [];
-  for (let d = 1; d <= DIAS_DE_CHECKIN; d++) {
+  for (let d = 1; criarAlunos && d <= DIAS_DE_CHECKIN; d++) {
     const dia = somarDias(hoje, -d);
     for (let hora = 5; hora <= 22; hora++) {
       const quantos = Math.round(movimentoEsperado(dia, hora) * (0.5 + sorte.proximo()));
@@ -180,20 +188,34 @@ export async function semearHistorico(db: PrismaService, senhaHash: string) {
     },
   ];
   const reservas: Prisma.ReservaCreateManyInput[] = [];
-  for (let d = 1; d <= DIAS_DE_AULA; d++) {
+  // Já tem reservas de aulas passadas dos alunos do histórico? Então esta parte já foi feita.
+  const aulasJaFeitas = await db.reserva.count({ where: { alunoId: { in: alunos } } });
+  for (let d = 1; aulasJaFeitas === 0 && d <= DIAS_DE_AULA; d++) {
     const dia = somarDias(hoje, -d);
     if (diaDaSemana(dia) === 7) continue; // domingo sem aula
     for (const g of grade) {
       const inicio = em(dia, g.hora);
+      const fim = new Date(inicio.getTime() + g.min * UM_MINUTO);
       const fracao = g.ocupa[0]! + sorte.proximo() * (g.ocupa[1]! - g.ocupa[0]!);
       const ocupadas = Math.min(g.vagas, Math.round(g.vagas * fracao));
+      // Num banco que já tinha aulas, a sala ou o instrutor podem estar ocupados neste horário
+      // (o banco não deixa duas aulas ao mesmo tempo): aí este horário fica de fora.
+      const ocupado = await db.aula.count({
+        where: {
+          OR: [{ salaId: g.salaId }, { instrutorId: g.instrutorId }],
+          canceladaEm: null,
+          inicio: { lt: fim },
+          fim: { gt: inicio },
+        },
+      });
+      if (ocupado > 0) continue;
       const aula = await db.aula.create({
         data: {
           modalidadeId: g.modalidadeId,
           instrutorId: g.instrutorId,
           salaId: g.salaId,
           inicio,
-          fim: new Date(inicio.getTime() + g.min * UM_MINUTO),
+          fim,
           vagas: g.vagas,
           vagasOcupadas: ocupadas,
         },
@@ -222,7 +244,11 @@ export async function semearHistorico(db: PrismaService, senhaHash: string) {
     where: { ficha: { alunoId: aluno.id }, numero: 1 },
     include: { itens: { include: { exercicio: true }, orderBy: { ordem: 'asc' } } },
   });
-  if (versao) {
+  // Só se o aluno ainda não tem o histórico de treinos (os 14 treinos do seed)
+  const treinosAntigos = await db.execucaoTreino.count({
+    where: { alunoId: aluno.id, feitoEm: { lt: new Date(somarDias(hoje, -7)) } },
+  });
+  if (versao && treinosAntigos === 0) {
     const inicial: Record<string, number> = {
       'Supino reto': 32.5,
       'Crucifixo com halteres': 8,
