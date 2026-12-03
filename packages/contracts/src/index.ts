@@ -9,3 +9,4 @@ export * from './reservas.ts';
 export * from './checkin.ts';
 export * from './treinos.ts';
 export * from './push.ts';
+export * from './relatorios.ts';
