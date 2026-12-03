@@ -248,6 +248,9 @@ model Reserva {
   alunoId           String        @db.Uuid
   aluno             Aluno         @relation(fields: [alunoId], references: [id], onDelete: Cascade)
   status            StatusReserva
+  /// Ordem de chegada, gerada pelo banco (1, 2, 3...): nunca volta para trás, ao contrário do relógio.
+  /// É ela que define a posição na fila de espera.
+  ordem             Int           @default(autoincrement())
   canceladaEm       DateTime?
   lembreteEnviadoEm DateTime?
   criadoEm          DateTime      @default(now()) @db.Timestamptz(6)
