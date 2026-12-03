@@ -33,3 +33,17 @@ export function porcento(valorCentavos: number, percentual: number): number {
 export function formatarReais(centavos: number): string {
   return (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
+
+/**
+ * O que a pessoa digitou → centavos, SEM passar por número quebrado (float):
+ *   "149,90" → 14990 · "1.299,9" → 129990 · "99" → 9900 · "R$ 0,5" → 50
+ * Devolve null se não for um valor válido (letras, mais de 2 casas, vazio...).
+ */
+export function reaisParaCentavos(texto: string): number | null {
+  const limpo = texto.replace(/R\$|\s/g, '');
+  // Reais sem ponto ("1299") ou com ponto de milhar no lugar certo ("1.299", "12.345.678")
+  const partes = /^(\d+|\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/.exec(limpo);
+  if (!partes) return null;
+  const [, reais = '', centavos = ''] = partes;
+  return Number(reais.replace(/\./g, '')) * 100 + Number(centavos.padEnd(2, '0'));
+}

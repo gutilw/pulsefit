@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarReais, porcento } from './dinheiro.ts';
+import { formatarReais, porcento, reaisParaCentavos } from './dinheiro.ts';
 
 describe('porcento', () => {
   it.each([
@@ -24,5 +24,22 @@ describe('porcento', () => {
 describe('formatarReais', () => {
   it('mostra no formato brasileiro', () => {
     expect(formatarReais(12104).replace(/\s/g, ' ')).toBe('R$ 121,04');
+  });
+});
+
+describe('reaisParaCentavos', () => {
+  it.each([
+    ['149,90', 14990],
+    ['149,9', 14990],
+    ['99', 9900],
+    ['1.299,90', 129990],
+    ['R$ 0,50', 50],
+    [' 12,05 ', 1205],
+  ])('"%s" → %i centavos', (texto, esperado) => {
+    expect(reaisParaCentavos(texto)).toBe(esperado);
+  });
+
+  it.each(['', 'abc', '12,345', '12.5', '-10', '1,2,3'])('"%s" não é um valor válido', (texto) => {
+    expect(reaisParaCentavos(texto)).toBeNull();
   });
 });
