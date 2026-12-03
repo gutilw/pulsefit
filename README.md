@@ -133,7 +133,7 @@ Senha de todos: `pulsefit123`
 - **3 faltas em 30 dias** bloqueiam novas reservas por **7 dias** (`Aluno.bloqueadoAte`).
 - **Falta sem check-in**: reserva `CONFIRMADA` de aula que já terminou vira `FALTA` (robô a cada
   15 min), contando para o bloqueio.
-- Pendência ligada a outro marco: avisar por push quem foi promovido da fila (M6).
+- Quem é promovido da fila recebe uma notificação push ("Saiu sua vaga!"), veja [Notificações push](#notificações-push).
 
 ### Check-in
 
@@ -269,6 +269,34 @@ Testes: `apps/api/test/execucoes.test.ts` (conflito com versão nova, reenvio, e
 lote misto) e `apps/api/test/fichas.test.ts` (versões e edição simultânea); no app,
 `fila-offline.test.ts`, `fichas-offline.test.tsx` e `treino.test.tsx` (inclusive concluir sem
 internet).
+
+### Notificações push
+
+Web Push com chaves **VAPID** (biblioteca `web-push`). Gere um par com
+`npx web-push generate-vapid-keys` e coloque em `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` no `.env`.
+A chave pública vai para o navegador; a privada nunca sai do servidor. Sem as chaves, o envio fica
+desligado (é assim nos testes e no CI) e o resto da API funciona normalmente.
+
+| Aviso                   | Quando                                                                     | Abre     |
+| ----------------------- | -------------------------------------------------------------------------- | -------- |
+| 🎉 Saiu sua vaga!       | Alguém com vaga cancelou e o 1º da lista de espera foi promovido           | Reservas |
+| ⏰ Aula daqui a ~1h     | Robô a cada 10 min: reservas confirmadas de aulas que começam em 30–60 min | Meu QR   |
+| 💳 Mensalidade vencendo | Robô todo dia às 9h: mensalidades em aberto que vencem hoje ou amanhã      | Plano    |
+
+- **Permissão no momento certo**: o app nunca pede ao abrir. Na tela de Reservas, para quem tem
+  reservas, aparece um convite explicando o que a pessoa ganha; a janelinha do navegador só abre
+  depois do clique em "Ativar". "Agora não" fica guardado no aparelho e o convite não insiste.
+- **Um endereço por aparelho** (`InscricaoPush.endpoint` único): reinscrever atualiza em vez de
+  duplicar; se outra pessoa entrar no mesmo celular, o aparelho passa a ser dela. Endereços que o
+  serviço de push responde como expirados (404/410) são apagados sozinhos.
+- **Push nunca derruba a operação principal**: se o envio falhar, a reserva, o cancelamento ou o
+  pagamento continuam valendo. O aviso de vaga sai **depois** da transação gravada (fora dela, para
+  não segurar a trava da aula enquanto a mensagem viaja pela internet).
+- **Sem lembrete repetido**: antes de enviar, o robô carimba `lembreteEnviadoEm` com um
+  `updateMany` que só pega se o campo estiver vazio. Com duas cópias da API rodando o robô juntas,
+  só uma consegue carimbar e enviar.
+- No celular, o Service Worker mostra a notificação mesmo com o app fechado; tocar nela abre o app
+  na tela do aviso. `POST /push/teste` manda uma notificação de teste para a própria pessoa.
 
 ## Roteiro
 
