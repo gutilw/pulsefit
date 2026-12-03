@@ -104,3 +104,12 @@ export const evolucaoCargaSchema = z.object({
   pontos: z.array(pontoDeCargaSchema),
 });
 export type EvolucaoCarga = z.infer<typeof evolucaoCargaSchema>;
+
+/**
+ * GET /relatorios/exercicios-feitos(?alunoId=...): os exercícios em que o aluno já registrou
+ * alguma série (para escolher qual gráfico ver). O aluno vê os dele; instrutor e admin passam o alunoId.
+ */
+export const exerciciosFeitosQuerySchema = z.object({
+  alunoId: z.uuid('Aluno inválido').optional(),
+});
+export type ExerciciosFeitosQuery = z.infer<typeof exerciciosFeitosQuerySchema>;
