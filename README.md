@@ -84,6 +84,7 @@ Senha de todos: `pulsefit123`
 | `pnpm dev`                          | Liga API e app                                                   |
 | `pnpm dev:api` / `pnpm dev:web`     | Liga só um deles                                                 |
 | `pnpm test`                         | Roda todos os testes                                             |
+| `pnpm test:cobertura`               | Os testes medindo a cobertura (relatório em `coverage/`)         |
 | `pnpm e2e`                          | Teste E2E (sobe banco, API e app próprios, nas portas 3100/5199) |
 | `pnpm e2e:ver`                      | O mesmo, assistindo pela interface do Playwright                 |
 | `pnpm typecheck`                    | Checa os tipos do TypeScript                                     |
@@ -517,16 +518,27 @@ milhares de linhas para o servidor. Datas e horas sempre no calendário de Bras�
 
 ## Testes
 
-| Onde                 | Ferramentas                                  | O que cobre                                                                                         |
-| -------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `packages/domain`    | Vitest                                       | Regras puras: mensalidade (descontos, multa, juros, arredondamento), recorrência, faltas, QR...     |
-| `packages/contracts` | Vitest                                       | Validação dos dados de entrada                                                                      |
-| `apps/api`           | Vitest, Supertest, Testcontainers (Postgres) | Cada rota com o banco de verdade: concorrência na última vaga, fila, sync offline, push, relatórios |
-| `apps/web`           | Vitest, Testing Library                      | Telas com a API simulada, fila offline (IndexedDB), gráficos                                        |
-| `apps/e2e`           | Playwright                                   | Login → reservar aula → gerar QR, num navegador de verdade com API e banco reais                    |
+| Onde                 | Ferramentas                                          | O que cobre                                                                                                                                                                                                                                                          |
+| -------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/domain`    | Vitest                                               | Regras puras: mensalidade (descontos, multa, juros, arredondamento), recorrência, faltas, QR...                                                                                                                                                                      |
+| `packages/contracts` | Vitest                                               | Validação dos dados de entrada                                                                                                                                                                                                                                       |
+| `apps/api`           | Vitest, Supertest, Testcontainers (Postgres e Redis) | Cada rota com o banco de verdade: concorrência na última vaga, fila, sync offline, push, relatórios; os robôs agendados num Redis de verdade                                                                                                                         |
+| `apps/web`           | Vitest, Testing Library                              | Telas com a API simulada, fila offline (IndexedDB), gráficos, abrir o app sem internet                                                                                                                                                                               |
+| `apps/e2e`           | Playwright                                           | Navegador de verdade com API e banco reais: (1) login → reservar aula → gerar QR; (2) **PWA offline**: o Service Worker abre o app sem internet, o treino fica guardado e sincroniza quando a internet volta; (3) recepção lê o QR do aluno e a lotação sobe ao vivo |
 
 O CI (GitHub Actions) roda formatação, tipos e todos os testes a cada push, e o E2E num segundo
 trabalho, com Postgres e Redis de verdade.
+
+**Cobertura** (`pnpm test:cobertura`; relatório em HTML na pasta `coverage/` de cada pacote):
+`domain` 100% das linhas · `api` ~92% · `web` ~88%. O que fica de fora de propósito: os arquivos
+que só ligam o sistema (`main.ts`, `env.ts`), o leitor de câmera (testado à mão; o check-in é
+testado colando o código do QR) e o Service Worker, que o Vitest não consegue rodar, mas que o
+E2E offline exercita num navegador de verdade. Os contratos (`contracts`) aparecem com ~45% na
+medição do próprio pacote porque são usados principalmente pelos testes da API e do app.
+
+O E2E já encontrou um bug real: abrir o app **sem internet** levava para a tela de login. Agora
+o aparelho lembra quem estava logado (só nome, e-mail e perfil; a pulseira de acesso continua só
+na memória) e o app abre direto, em modo offline.
 
 ## O app no celular
 

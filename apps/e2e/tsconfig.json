@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "lib": ["ES2023", "DOM"],
     "types": ["node"]
   },
   // preparar-banco.ts fica de fora: ele usa código da API (decorators do Nest) e roda pelo tsx

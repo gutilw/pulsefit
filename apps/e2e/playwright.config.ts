@@ -17,8 +17,7 @@ try {
   // no CI as variáveis já vêm do ambiente
 }
 
-const PORTA_API = 3100;
-const PORTA_SITE = 5199;
+import { PORTA_API, PORTA_SITE, PORTA_SITE_FINAL } from './portas';
 
 const bancoE2e = new URL(
   process.env.DATABASE_URL ?? 'postgresql://pulsefit:pulsefit@localhost:5432/pulsefit',
@@ -67,6 +66,16 @@ export default defineConfig({
       url: `http://localhost:${PORTA_SITE}`,
       env: ambiente({ API_URL: `http://localhost:${PORTA_API}` }),
       timeout: 120_000,
+      reuseExistingServer: false,
+    },
+    {
+      // o site na VERSÃO FINAL, com Service Worker (só existe no build): para os testes offline.
+      // Monta numa pasta própria (dist-e2e) para não mexer no dist de quem está programando.
+      command: `pnpm exec vite build --outDir dist-e2e --emptyOutDir && pnpm exec vite preview --outDir dist-e2e --port ${PORTA_SITE_FINAL} --strictPort`,
+      cwd: '../web',
+      url: `http://localhost:${PORTA_SITE_FINAL}`,
+      env: ambiente({ API_URL: `http://localhost:${PORTA_API}` }),
+      timeout: 180_000,
       reuseExistingServer: false,
     },
   ],

@@ -13,3 +13,4 @@ apps/api/src/generated/
 # Playwright (E2E)
 test-results/
 playwright-report/
+dist-e2e/

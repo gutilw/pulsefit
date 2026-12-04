@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, renovarSessao } from '../api/cliente';
 import { sessao } from '../api/sessao';
+import { esquecerUsuario, lembrarUsuario, usuarioLembrado } from './ultimoUsuario';
 
 export interface Auth {
   /** Quem está logado (null = ninguém) */
@@ -25,7 +26,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void renovarSessao().then((dados) => {
-      setUsuario(dados?.usuario ?? null);
+      if (dados) {
+        lembrarUsuario(dados.usuario);
+        setUsuario(dados.usuario);
+      } else if (!navigator.onLine) {
+        // SEM INTERNET não dá para conferir a sessão: segue com quem estava logado neste
+        // aparelho (modo offline). Quando a internet voltar, a sessão é renovada pelo cookie.
+        setUsuario(usuarioLembrado());
+      } else {
+        esquecerUsuario(); // com internet, a API disse que não há sessão
+        setUsuario(null);
+      }
       setVerificando(false);
     });
   }, []);
@@ -36,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       corpo: { email, senha },
     });
     sessao.definirToken(dados.accessToken);
+    lembrarUsuario(dados.usuario);
     setUsuario(dados.usuario);
     return dados.usuario;
   }, []);
@@ -43,6 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const sair = useCallback(async () => {
     await api('/auth/logout', { metodo: 'POST' }).catch(() => undefined);
     sessao.limpar();
+    esquecerUsuario();
     queryClient.clear(); // esquece os dados do usuário anterior
     setUsuario(null);
   }, [queryClient]);

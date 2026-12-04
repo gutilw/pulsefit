@@ -7,6 +7,7 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "test": "vitest run",
+    "test:cobertura": "vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=html --coverage.include=\"src/**\" --coverage.exclude=\"src/generated/**\" --coverage.exclude=\"**/*.test.*\" --coverage.exclude=\"src/testes/**\" --coverage.exclude=\"src/routeTree.gen.ts\" --coverage.exclude=\"src/main.ts\" --coverage.exclude=\"src/main.tsx\" --coverage.exclude=\"src/env.ts\"",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate --no-hints",
