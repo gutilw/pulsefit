@@ -528,6 +528,22 @@ milhares de linhas para o servidor. Datas e horas sempre no calendário de Bras�
 O CI (GitHub Actions) roda formatação, tipos e todos os testes a cada push, e o E2E num segundo
 trabalho, com Postgres e Redis de verdade.
 
+## O app no celular
+
+PWA instalado num iPhone (aberto por um link HTTPS temporário), recebendo push e funcionando
+sem internet:
+
+| Instalado                                                                                                  | Aberto pelo ícone                                                                                              | Recebendo push                                                                                     | Sem internet                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/celular/1-app-instalado.png" width="190" alt="Ícone do PulseFit na tela inicial do iPhone"> | <img src="docs/celular/2-aberto-pelo-icone.png" width="190" alt="App aberto em tela cheia, na grade de aulas"> | <img src="docs/celular/3-notificacao-push.png" width="190" alt="Notificação do PulseFit chegando"> | <img src="docs/celular/4-offline.png" width="190" alt="Modo avião: aviso de offline e 1 treino esperando internet"> |
+
+Para testar no seu celular: `pnpm --filter @pulsefit/web build` e
+`pnpm --filter @pulsefit/web preview` (com a API ligada) e, noutro terminal,
+`npx cloudflared tunnel --url http://localhost:4173` (no PowerShell, `npx.cmd`). Abra o link
+`https://...trycloudflare.com` no celular: o navegador só deixa instalar e receber push em HTTPS.
+No iPhone, instale pelo Safari (Compartilhar → Adicionar à Tela de Início) e abra pelo ícone; as
+notificações só funcionam assim.
+
 ## Roteiro
 
 - [x] M0 — Fundação do projeto

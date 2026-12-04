@@ -29,8 +29,19 @@ const temSuporte = () =>
   'PushManager' in window &&
   'serviceWorker' in navigator;
 
-/** O Service Worker do app (só existe na versão final; em `pnpm dev` não há) */
-const registroDoApp = () => navigator.serviceWorker.getRegistration();
+/**
+ * O Service Worker do app (só existe na versão final; em `pnpm dev` não há).
+ * Na 1ª visita ele ainda está se instalando quando a tela pergunta: em vez de desistir na hora
+ * (e esconder o convite), espera até 3 s por ele.
+ */
+async function registroDoApp(): Promise<ServiceWorkerRegistration | undefined> {
+  const jaInstalado = await navigator.serviceWorker.getRegistration();
+  if (jaInstalado) return jaInstalado;
+  const pronto = navigator.serviceWorker.ready as Promise<ServiceWorkerRegistration> | undefined;
+  if (!pronto) return undefined;
+  const desiste = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000));
+  return Promise.race([pronto, desiste]);
+}
 
 /**
  * 🔔 Liga e desliga as notificações deste aparelho.

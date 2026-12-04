@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessao } from '../api/sessao';
 import { chaveParaBytes, usePush } from '../push/usePush';
 import { desfazerPushFalso, ENDPOINT_FALSO, fingirPush } from './push-falso';
@@ -103,5 +103,19 @@ describe('usePush', () => {
 
   it('chaveParaBytes converte a chave base64url em bytes', () => {
     expect([...chaveParaBytes('AQID_-8')]).toEqual([1, 2, 3, 255, 239]);
+  });
+});
+
+describe('usePush na 1ª visita', () => {
+  it('espera o Service Worker terminar de instalar (antes, escondia o convite)', async () => {
+    const { pushManager } = fingirPush();
+    // Ainda sem registro na hora da pergunta; o "ready" chega um pouco depois
+    const sw = navigator.serviceWorker as unknown as Record<string, unknown>;
+    sw.getRegistration = vi.fn(async () => undefined);
+    sw.ready = new Promise((resolve) => setTimeout(() => resolve({ pushManager }), 50));
+
+    const { result } = renderHook(() => usePush());
+
+    await waitFor(() => expect(result.current.estado).toBe('desligado'));
   });
 });

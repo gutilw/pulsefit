@@ -79,6 +79,8 @@ export default defineConfig({
   // `vite preview` (testar a versão final com Service Worker) usa a mesma ponte
   preview: {
     port: 4173,
+    // Deixa abrir pelo túnel HTTPS temporário (para testar o PWA no celular)
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': {
         target: API_URL,
